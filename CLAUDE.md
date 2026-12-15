@@ -77,8 +77,15 @@ pour obtenir un dossier complet. Le build modifie les fichiers `translations/*.t
 - **1.0.2** : démarrage toujours réduit et sans popup, installation du service en un clic, mises à jour par zip portable
   depuis ce fork, ajout de `make-portable-zip.ps1`.
 - **1.0.3** : coche verte dans le menu de l'icône une fois le service en place.
+- **1.0.4** : fusion de la branche `fix/copied-files-both-directions` (PR #4 de l'amont, non fusionnée là-bas) : fichiers
+  copiés entre machines fiables dans les deux sens, quitter l'appli arrête le partage, moniteurs à l'ouverture de session,
+  journal des saccades. Les versions 1.0.2 et 1.0.3 l'avaient perdue par erreur.
 
 ## Points d'attention
+
+- **Avant de recompiler, toujours vérifier les branches du fork et les PR ouvertes de l'amont** (`git branch -r`,
+  `gh pr list --repo wesleypayton/deskflow-plus`) : le travail utilisé en production peut ne pas être dans `master`.
+  Un fork « identique à l'amont » sur `master` ne dit rien des branches de correctifs.
 
 - Ne pas cocher « service » (daemon) avec un démon d'une autre version : il lancerait le cœur d'origine non modifié.
   Passer par le bouton « Enable admin windows support » qui repointe le service vers le bon dossier.
