@@ -80,8 +80,16 @@ pour obtenir un dossier complet. Le build modifie les fichiers `translations/*.t
 - **1.0.4** : fusion de la branche `fix/copied-files-both-directions` (PR #4 de l'amont, non fusionnée là-bas) : fichiers
   copiés entre machines fiables dans les deux sens, quitter l'appli arrête le partage, moniteurs à l'ouverture de session,
   journal des saccades. Les versions 1.0.2 et 1.0.3 l'avaient perdue par erreur.
+- **1.0.5** : copier-coller de fichiers en mode Service. Le cœur (SYSTEM) ne voit pas le presse-papiers de l'utilisateur :
+  il demande à la fenêtre (GUI) de lire la liste des fichiers copiés (`shellClipboardFiles`) et de déposer les fichiers
+  reçus (`shellPutClipboardFiles`), comme pour le glisser-déposer. Code : `UserShell.cpp`, `CoreIpcServer.cpp`,
+  `CoreProcess.cpp`, `ShellIntegrationWindows.cpp`, `FileTransferPlatformWindows.cpp`.
 
 ## Points d'attention
+
+- En mode Service, tout ce qui touche la session de l'utilisateur (presse-papiers, glisser-déposer, dossiers) doit passer
+  par le relais `userShell` vers la fenêtre ; le cœur SYSTEM ne le voit pas. Après une mise à jour, laisser les deux PC
+  finir de se relancer avant de tester (le client se reconnecte plusieurs fois).
 
 - **Avant de recompiler, toujours vérifier les branches du fork et les PR ouvertes de l'amont** (`git branch -r`,
   `gh pr list --repo wesleypayton/deskflow-plus`) : le travail utilisé en production peut ne pas être dans `master`.
