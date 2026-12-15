@@ -369,6 +369,11 @@ bool ServerProxy::onGrabClipboard(ClipboardID id)
 
 void ServerProxy::onClipboardChanged(ClipboardID id, const IClipboard *clipboard)
 {
+#ifdef _WIN32
+  // Windows has no selection: both clipboard ids are the same data, so only the first is sent
+  if (id == kClipboardSelection)
+    return;
+#endif
   std::string data = IClipboard::marshall(clipboard);
   if (compressesClipboard())
     data = deskflow::clipboardCompression::compress(data);

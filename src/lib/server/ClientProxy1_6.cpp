@@ -40,6 +40,13 @@ void ClientProxy1_6::setClipboard(ClipboardID id, const IClipboard *clipboard)
     m_clipboard[id].m_dirty = false;
     Clipboard::copy(&m_clipboard[id].m_clipboard, clipboard);
 
+#ifdef _WIN32
+    // Windows has no selection: both clipboard ids are the one system clipboard, so the second copy is the same data
+    // again, and a big one (a screenshot) holds up the mouse for as long as it takes to send
+    if (id == kClipboardSelection)
+      return;
+#endif
+
     std::string data = m_clipboard[id].m_clipboard.marshall();
     if (compressesClipboard())
       data = deskflow::clipboardCompression::compress(data);
