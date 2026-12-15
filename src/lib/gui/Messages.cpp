@@ -12,9 +12,11 @@
 #include "common/UrlConstants.h"
 #include "common/VersionInfo.h"
 
+#include <QApplication>
 #include <QCheckBox>
 #include <QMessageBox>
 #include <QPushButton>
+#include <algorithm>
 #include <memory>
 
 namespace deskflow::gui::messages {
@@ -54,6 +56,14 @@ void showErrorDialog(const QString &message, const QString &fileLine, QtMsgType 
   }
 
   text.prepend(QObject::tr("<p>Sorry, a critical error has occurred.</p>\n"));
+
+  // Deskflow Plus lives in the tray: while no window is visible, keep critical errors in the log
+  // instead of popping a dialog on the user's screen.
+  const auto widgets = QApplication::topLevelWidgets();
+  const bool anyVisible = std::any_of(widgets.begin(), widgets.end(), [](QWidget *w) { return w->isVisible(); });
+  if (!anyVisible)
+    return;
+
   if (!Errors::s_ignoredErrors.contains(message)) {
     // prevent message boxes piling up by deleting the last one if it exists.
     // if none exists yet, then nothing will happen.

@@ -90,6 +90,10 @@ private:
   void settingsChanged(const QString &key = QString());
   void serverConfigSaving();
   void coreProcessError(CoreProcess::Error error);
+  void installAdminService();
+#ifdef Q_OS_WIN
+  static bool isAdminServiceInstalled();
+#endif
   void coreConnectionStateChanged(ConnectionState state);
   void coreProcessStateChanged(ProcessState state);
 
@@ -208,6 +212,7 @@ private:
   QAction *m_actionMinimize = nullptr;
   QAction *m_actionQuit = nullptr;
   QAction *m_actionTrayQuit = nullptr;
+  QAction *m_actionInstallService = nullptr;
   QAction *m_actionRestore = nullptr;
   QAction *m_actionSettings = nullptr;
   QAction *m_actionStartCore = nullptr;

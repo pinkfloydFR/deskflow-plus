@@ -36,6 +36,8 @@
 #include <QCheckBox>
 #include <QCloseEvent>
 #include <QDesktopServices>
+#include <QDir>
+#include <QFile>
 #include <QFileDialog>
 #include <QLocalServer>
 #include <QLocalSocket>
@@ -55,6 +57,11 @@
 #include <QToolTip>
 
 #include <memory>
+
+#ifdef Q_OS_WIN
+#include <windows.h>
+#include <shellapi.h>
+#endif
 
 #if defined(Q_OS_MACOS)
 #include <ApplicationServices/ApplicationServices.h>
@@ -78,6 +85,7 @@ MainWindow::MainWindow()
       m_actionMinimize{new QAction(this)},
       m_actionQuit{new QAction(this)},
       m_actionTrayQuit{new QAction(this)},
+      m_actionInstallService{new QAction(this)},
       m_actionRestore{new QAction(this)},
       m_actionSettings{new QAction(this)},
       m_actionStartCore{new QAction(this)},
@@ -411,11 +419,12 @@ void MainWindow::trayIconActivated(QSystemTrayIcon::ActivationReason reason)
 void MainWindow::coreProcessError(CoreProcess::Error error)
 {
   if (error == CoreProcess::Error::AddressMissing) {
-    QMessageBox::warning(
-        this, tr("Address missing"), tr("Please enter the hostname or IP address of the other computer.")
-    );
+    const auto text = tr("Please enter the hostname or IP address of the other computer.");
+    if (isVisible())
+      QMessageBox::warning(this, tr("Address missing"), text);
+    else
+      m_trayIcon->showMessage(tr("Address missing"), text, QSystemTrayIcon::Warning);
   } else if (error == CoreProcess::Error::StartFailed) {
-    show();
     auto message = tr("The Core executable could not be started.\n"
                       "Please check if you have sufficient permissions to run %1.")
                        .arg(kCoreBinName);
@@ -426,8 +435,81 @@ void MainWindow::coreProcessError(CoreProcess::Error error)
       message.append(tr("\nAdditionally, check you are able to %1 the server config file: %2")
                          .arg(mode, Settings::serverConfigFile()));
     }
-    QMessageBox::warning(this, kDisplayName, message);
+    // stay in the tray when the window is hidden (e.g. server not reachable at startup)
+    if (isVisible())
+      QMessageBox::warning(this, kDisplayName, message);
+    else
+      m_trayIcon->showMessage(kDisplayName, message, QSystemTrayIcon::Warning);
   }
+}
+
+#ifdef Q_OS_WIN
+static const wchar_t *const kAdminServiceName = L"DeskflowPlus";
+
+bool MainWindow::isAdminServiceInstalled()
+{
+  const auto mgr = OpenSCManagerW(nullptr, nullptr, SC_MANAGER_CONNECT);
+  if (!mgr)
+    return false;
+  const auto svc = OpenServiceW(mgr, kAdminServiceName, SERVICE_QUERY_STATUS);
+  const bool found = svc != nullptr;
+  if (svc)
+    CloseServiceHandle(svc);
+  CloseServiceHandle(mgr);
+  return found;
+}
+#endif
+
+void MainWindow::installAdminService()
+{
+#ifdef Q_OS_WIN
+  const auto daemon = QDir::toNativeSeparators(QCoreApplication::applicationDirPath() + "/deskflow-daemon.exe");
+  if (!QFile::exists(daemon)) {
+    QMessageBox::warning(this, kDisplayName, tr("deskflow-daemon.exe was not found next to the application."));
+    return;
+  }
+
+  const auto answer = QMessageBox::question(
+      this, kDisplayName,
+      tr("Windows only lets a background service control admin windows (disk cleanup, UAC prompts...).\n\n"
+         "Install the %1 background service now? Windows will ask for administrator permission once.")
+          .arg(kDisplayName)
+  );
+  if (answer != QMessageBox::Yes)
+    return;
+
+  const auto name = QString::fromWCharArray(kAdminServiceName);
+  const auto args = QStringLiteral("/c \"sc create %1 binPath= \"\"%2\"\" start= auto DisplayName= \"%3\" && "
+                                   "sc failure %1 reset= 86400 actions= restart/1000/restart/1000// && sc start %1\"")
+                        .arg(name, daemon, kDisplayName);
+
+  SHELLEXECUTEINFOW info{};
+  info.cbSize = sizeof(info);
+  info.fMask = SEE_MASK_NOCLOSEPROCESS;
+  info.lpVerb = L"runas";
+  info.lpFile = L"cmd.exe";
+  const auto wargs = args.toStdWString();
+  info.lpParameters = wargs.c_str();
+  info.nShow = SW_HIDE;
+  if (!ShellExecuteExW(&info) || !info.hProcess) {
+    qWarning("admin service installation was cancelled or failed to launch");
+    return;
+  }
+  WaitForSingleObject(info.hProcess, 30000);
+  CloseHandle(info.hProcess);
+
+  if (!isAdminServiceInstalled()) {
+    QMessageBox::warning(this, kDisplayName, tr("The background service could not be installed."));
+    return;
+  }
+
+  Settings::setValue(Settings::Core::ProcessMode, Settings::ProcessMode::Service);
+  m_actionInstallService->setVisible(false);
+  m_coreProcess.restart();
+  m_trayIcon->showMessage(
+      kDisplayName, tr("Background service installed: admin windows are now supported."), QSystemTrayIcon::Information
+  );
+#endif
 }
 
 void MainWindow::startCore()
@@ -744,9 +826,10 @@ void MainWindow::serverConnectionConfigureClient(const QString &clientName)
 
 void MainWindow::open(bool background)
 {
-  if (!background && !Settings::value(Settings::Gui::Autohide).toBool())
-    showAndActivate();
-  else if (deskflow::platform::isMac())
+  // Deskflow Plus always starts minimized to the tray, whatever the "Autohide" setting or --background flag say.
+  // Errors such as an unreachable server must never pop the window up on their own.
+  Q_UNUSED(background);
+  if (deskflow::platform::isMac())
     // macOS to call hide after this function ends
     QTimer::singleShot(1, this, &MainWindow::hide);
   else
@@ -802,6 +885,14 @@ void MainWindow::setupTrayIcon()
   trayMenu->addActions(
       {m_actionStartCore, m_actionRestartCore, m_actionStopCore, m_actionMinimize, m_actionRestore, m_actionTrayQuit}
   );
+#ifdef Q_OS_WIN
+  // Windows only lets a SYSTEM process drive admin windows (UIPI), so offer to set up the background service
+  if (!isAdminServiceInstalled()) {
+    m_actionInstallService->setText(tr("Enable &admin windows support…"));
+    connect(m_actionInstallService, &QAction::triggered, this, &MainWindow::installAdminService);
+    trayMenu->addAction(m_actionInstallService);
+  }
+#endif
   trayMenu->insertSeparator(m_actionMinimize);
   trayMenu->insertSeparator(m_actionTrayQuit);
   m_trayIcon->setContextMenu(trayMenu);
@@ -1380,6 +1471,10 @@ void MainWindow::serverClientsChanged(const QStringList &clients)
 
 void MainWindow::daemonIpcClientConnectionFailed()
 {
+  if (!isVisible()) {
+    qWarning("daemon IPC connection failed, staying in the tray");
+    return;
+  }
   if (deskflow::gui::messages::showDaemonOffline(this)) {
     m_coreProcess.retryDaemon();
   }
