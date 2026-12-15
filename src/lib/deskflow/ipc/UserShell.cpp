@@ -29,6 +29,12 @@ namespace {
 // long enough for the GUI to look at the window under the cursor, short enough not to stall a transfer for long
 constexpr auto kAnswerTimeout = std::chrono::seconds(2);
 
+// the clipboard is asked about each time the cursor leaves, on the core's main thread, so a window that has stopped
+// answering (after sleep, say) must not hold it up: wait briefly, then leave the window alone for a while
+constexpr auto kClipboardTimeout = std::chrono::milliseconds(800);
+constexpr auto kClipboardBackoff = std::chrono::seconds(30);
+std::chrono::steady_clock::time_point g_clipboardBackoffUntil;
+
 std::mutex g_mutex;
 std::condition_variable g_answered;
 bool g_connected = false;
@@ -114,6 +120,8 @@ std::optional<deskflow::shell::DropFolder> dropFolder()
 std::optional<std::vector<std::filesystem::path>> clipboardFiles()
 {
   std::unique_lock lock(g_mutex);
+  if (std::chrono::steady_clock::now() < g_clipboardBackoffUntil)
+    return std::nullopt;
   const auto id = ++g_lastRequest;
   g_clipboardRequests[id] = std::nullopt;
   lock.unlock();
@@ -121,9 +129,13 @@ std::optional<std::vector<std::filesystem::path>> clipboardFiles()
   send(QStringLiteral("shellClipboardFiles"), QString::number(id));
 
   lock.lock();
-  g_answered.wait_for(lock, kAnswerTimeout, [id] { return g_clipboardRequests[id].has_value() || !g_connected; });
+  g_answered.wait_for(lock, kClipboardTimeout, [id] { return g_clipboardRequests[id].has_value() || !g_connected; });
   auto files = g_clipboardRequests[id];
   g_clipboardRequests.erase(id);
+  if (!files) {
+    g_clipboardBackoffUntil = std::chrono::steady_clock::now() + kClipboardBackoff;
+    LOG_WARN("the window didn't answer about the clipboard, not asking again for %d s", 30);
+  }
   return files;
 }
 
@@ -144,6 +156,7 @@ void helperConnected(const std::filesystem::path &tempFolder)
     std::scoped_lock lock(g_mutex);
     g_connected = true;
     g_tempFolder = tempFolder;
+    g_clipboardBackoffUntil = {};
   }
   if (runningAsSystem())
     LOG_INFO("the Deskflow Plus window will handle dragged and dropped files for the signed in user");
