@@ -67,6 +67,10 @@ std::vector<std::filesystem::path> filesOnClipboard()
   // running as SYSTEM, the user's clipboard is the GUI's to read
   if (userShell::delegated()) {
     const auto files = userShell::clipboardFiles();
+    if (!files)
+      LOG_WARN("the Deskflow Plus window didn't answer when asked for the copied files");
+    else
+      LOG_DEBUG("the Deskflow Plus window found %d copied items on the clipboard", static_cast<int>(files->size()));
     return files.value_or(std::vector<std::filesystem::path>{});
   }
 

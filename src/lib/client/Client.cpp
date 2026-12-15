@@ -250,7 +250,9 @@ bool Client::leave()
 
   if (m_enableClipboard) {
     // files copied without this computer being told, see newClipboardFilesCopied(), are announced as the cursor leaves
-    if (m_maximumClipboardSize != 0 && !m_ownClipboard[kClipboardClipboard] && newClipboardFilesCopied()) {
+    // not only when this computer thinks the clipboard isn't its own: after receiving files it believes it is, and a
+    // later copy of files here is then never reported by the clipboard itself
+    if (m_maximumClipboardSize != 0 && newClipboardFilesCopied()) {
       LOG_DEBUG("copied files found as the cursor leaves, announcing them");
       for (ClipboardID id = 0; id < kClipboardEnd; ++id)
         announceClipboardGrab(id);
