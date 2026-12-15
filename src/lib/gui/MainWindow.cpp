@@ -272,6 +272,12 @@ void MainWindow::connectSlots()
 
   connect(m_actionAbout, &QAction::triggered, this, &MainWindow::openAboutDialog);
   connect(m_actionSaveLogs, &QAction::triggered, this, &MainWindow::saveLogs);
+  connect(m_trayIcon, &QSystemTrayIcon::messageClicked, this, [this] {
+    if (m_adminPromptPending) {
+      m_adminPromptPending = false;
+      installAdminService();
+    }
+  });
   connect(m_actionMinimize, &QAction::triggered, this, &MainWindow::hide);
 
   connect(m_actionQuit, &QAction::triggered, this, &MainWindow::close);
@@ -446,17 +452,31 @@ void MainWindow::coreProcessError(CoreProcess::Error error)
 #ifdef Q_OS_WIN
 static const wchar_t *const kAdminServiceName = L"DeskflowPlus";
 
-bool MainWindow::isAdminServiceInstalled()
+// true when the service exists AND points to the daemon sitting next to this application
+// (the daemon and the GUI must be the same build, or the daemon refuses the connection)
+bool MainWindow::isAdminServiceReady()
 {
   const auto mgr = OpenSCManagerW(nullptr, nullptr, SC_MANAGER_CONNECT);
   if (!mgr)
     return false;
-  const auto svc = OpenServiceW(mgr, kAdminServiceName, SERVICE_QUERY_STATUS);
-  const bool found = svc != nullptr;
-  if (svc)
+  const auto svc = OpenServiceW(mgr, kAdminServiceName, SERVICE_QUERY_CONFIG | SERVICE_QUERY_STATUS);
+  bool ready = false;
+  if (svc) {
+    DWORD needed = 0;
+    QueryServiceConfigW(svc, nullptr, 0, &needed);
+    if (needed > 0) {
+      QByteArray buffer(static_cast<qsizetype>(needed), 0);
+      const auto config = reinterpret_cast<LPQUERY_SERVICE_CONFIGW>(buffer.data());
+      if (QueryServiceConfigW(svc, config, needed, &needed) && config->lpBinaryPathName) {
+        auto path = QString::fromWCharArray(config->lpBinaryPathName).remove('"').trimmed();
+        const auto ours = QDir::toNativeSeparators(QCoreApplication::applicationDirPath() + "/deskflow-daemon.exe");
+        ready = path.compare(ours, Qt::CaseInsensitive) == 0;
+      }
+    }
     CloseServiceHandle(svc);
+  }
   CloseServiceHandle(mgr);
-  return found;
+  return ready;
 }
 #endif
 
@@ -472,33 +492,54 @@ void MainWindow::installAdminService()
   const auto answer = QMessageBox::question(
       this, kDisplayName,
       tr("Windows only lets a background service control admin windows (disk cleanup, UAC prompts...).\n\n"
-         "Install the %1 background service now? Windows will ask for administrator permission once.")
+         "Install or update the %1 background service now? Windows will ask for administrator permission once.")
           .arg(kDisplayName)
   );
   if (answer != QMessageBox::Yes)
     return;
 
   const auto name = QString::fromWCharArray(kAdminServiceName);
-  const auto args = QStringLiteral("/c \"sc create %1 binPath= \"\"%2\"\" start= auto DisplayName= \"%3\" && "
-                                   "sc failure %1 reset= 86400 actions= restart/1000/restart/1000// && sc start %1\"")
-                        .arg(name, daemon, kDisplayName);
+  const auto scriptPath = QDir::toNativeSeparators(QDir::temp().filePath("deskflowplus-service.cmd"));
+  {
+    QFile script(scriptPath);
+    if (!script.open(QIODevice::WriteOnly | QIODevice::Truncate | QIODevice::Text)) {
+      QMessageBox::warning(this, kDisplayName, tr("Could not prepare the service installation."));
+      return;
+    }
+    const auto text = QStringLiteral(
+                          "@echo off\r\n"
+                          "sc stop %1 >nul 2>&1\r\n"
+                          "timeout /t 3 /nobreak >nul\r\n"
+                          "sc query %1 >nul 2>&1\r\n"
+                          "if errorlevel 1 (\r\n"
+                          "  sc create %1 binPath= \"\\\"%2\\\"\" start= auto DisplayName= \"%3\"\r\n"
+                          ") else (\r\n"
+                          "  sc config %1 binPath= \"\\\"%2\\\"\" start= auto\r\n"
+                          ")\r\n"
+                          "sc failure %1 reset= 86400 actions= restart/1000/restart/1000//\r\n"
+                          "sc start %1\r\n"
+    )
+                          .arg(name, daemon, kDisplayName);
+    script.write(text.toLocal8Bit());
+  }
 
   SHELLEXECUTEINFOW info{};
   info.cbSize = sizeof(info);
   info.fMask = SEE_MASK_NOCLOSEPROCESS;
   info.lpVerb = L"runas";
   info.lpFile = L"cmd.exe";
-  const auto wargs = args.toStdWString();
+  const auto wargs = QStringLiteral("/c \"\"%1\"\"").arg(scriptPath).toStdWString();
   info.lpParameters = wargs.c_str();
   info.nShow = SW_HIDE;
   if (!ShellExecuteExW(&info) || !info.hProcess) {
     qWarning("admin service installation was cancelled or failed to launch");
     return;
   }
-  WaitForSingleObject(info.hProcess, 30000);
+  WaitForSingleObject(info.hProcess, 40000);
   CloseHandle(info.hProcess);
+  QFile::remove(scriptPath);
 
-  if (!isAdminServiceInstalled()) {
+  if (!isAdminServiceReady()) {
     QMessageBox::warning(this, kDisplayName, tr("The background service could not be installed."));
     return;
   }
@@ -847,6 +888,20 @@ void MainWindow::open(bool background)
 
   m_updater.start();
 
+#ifdef Q_OS_WIN
+  // offer the admin-window support once the tray icon is up, without ever opening the window
+  if (!isAdminServiceReady() || Settings::value(Settings::Core::ProcessMode).toInt() != Settings::ProcessMode::Service) {
+    QTimer::singleShot(4000, this, [this] {
+      m_adminPromptPending = true;
+      m_trayIcon->showMessage(
+          kDisplayName, tr("Admin windows are not supported yet. Click here to enable them."),
+          QSystemTrayIcon::Warning, 15000
+      );
+      QTimer::singleShot(20000, this, [this] { m_adminPromptPending = false; });
+    });
+  }
+#endif
+
   if (Settings::value(Settings::Gui::AutoStartCore).toBool()) {
     if (ui->rbModeClient->isChecked() && ui->lineHostname->text().isEmpty())
       return;
@@ -887,7 +942,7 @@ void MainWindow::setupTrayIcon()
   );
 #ifdef Q_OS_WIN
   // Windows only lets a SYSTEM process drive admin windows (UIPI), so offer to set up the background service
-  if (!isAdminServiceInstalled()) {
+  if (!isAdminServiceReady()) {
     m_actionInstallService->setText(tr("Enable &admin windows support…"));
     connect(m_actionInstallService, &QAction::triggered, this, &MainWindow::installAdminService);
     trayMenu->addAction(m_actionInstallService);

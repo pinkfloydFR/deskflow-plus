@@ -92,7 +92,7 @@ private:
   void coreProcessError(CoreProcess::Error error);
   void installAdminService();
 #ifdef Q_OS_WIN
-  static bool isAdminServiceInstalled();
+  static bool isAdminServiceReady();
 #endif
   void coreConnectionStateChanged(ConnectionState state);
   void coreProcessStateChanged(ProcessState state);
@@ -213,6 +213,7 @@ private:
   QAction *m_actionQuit = nullptr;
   QAction *m_actionTrayQuit = nullptr;
   QAction *m_actionInstallService = nullptr;
+  bool m_adminPromptPending = false;
   QAction *m_actionRestore = nullptr;
   QAction *m_actionSettings = nullptr;
   QAction *m_actionStartCore = nullptr;
