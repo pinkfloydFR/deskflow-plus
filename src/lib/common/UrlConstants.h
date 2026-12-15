@@ -19,7 +19,7 @@ const auto kUrlHelp = QStringLiteral("%1/help?%2").arg(kUrlApp, kUrlSourceQuery)
 const auto kUrlDownload = QStringLiteral("%1/download?%2").arg(kUrlApp, kUrlSourceQuery);
 const auto kUrlWiki = QStringLiteral("%1/wiki?%2").arg(kUrlApp, kUrlSourceQuery);
 // Deskflow Plus updates come from its own releases, test builds included
-const auto kUrlReleases = QStringLiteral("https://api.github.com/repos/wesleypayton/deskflow-plus/releases?per_page=20");
+const auto kUrlReleases = QStringLiteral("https://api.github.com/repos/pinkfloydFR/deskflow-plus/releases?per_page=20");
 
 #if defined(Q_OS_LINUX)
 const auto kUrlGnomeTrayFix = QStringLiteral("https://extensions.gnome.org/extension/615/appindicator-support/");

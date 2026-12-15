@@ -545,6 +545,7 @@ void MainWindow::installAdminService()
   }
 
   Settings::setValue(Settings::Core::ProcessMode, Settings::ProcessMode::Service);
+  Settings::setValue(Settings::Daemon::Elevate, true);
   m_actionInstallService->setVisible(false);
   m_coreProcess.restart();
   m_trayIcon->showMessage(

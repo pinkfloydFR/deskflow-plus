@@ -7,6 +7,7 @@
 #include "UpdateRelease.h"
 
 #include "common/PlatformInfo.h"
+#include "common/Settings.h"
 #include "common/VersionInfo.h"
 
 #include <QJsonArray>
@@ -25,9 +26,14 @@ const auto kNever = QStringLiteral("never");
 std::optional<Release> releaseFrom(const QJsonObject &release)
 {
   // a release is named by three numbers, a test build by four
+  // an installed copy updates with the setup, a portable one (settings next to the program) with the zip
   static const QRegularExpression setupName(
       QStringLiteral(R"(^deskflow-plus-(\d+\.\d+\.\d+(?:\.\d+)?)-win-x64-setup\.exe$)")
   );
+  static const QRegularExpression portableName(
+      QStringLiteral(R"(^deskflow-plus-(\d+\.\d+\.\d+(?:\.\d+)?)-win-x64-portable\.zip$)")
+  );
+  const auto &assetName = Settings::isPortableMode() ? portableName : setupName;
   static const QRegularExpression sha256(
       QStringLiteral("^sha256:([0-9a-f]{64})$"), QRegularExpression::CaseInsensitiveOption
   );
@@ -40,7 +46,7 @@ std::optional<Release> releaseFrom(const QJsonObject &release)
   for (const auto &value : release.value(QStringLiteral("assets")).toArray()) {
     const auto asset = value.toObject();
     const auto name = asset.value(QStringLiteral("name")).toString();
-    const auto nameMatch = setupName.match(name);
+    const auto nameMatch = assetName.match(name);
     const auto digestMatch = sha256.match(asset.value(QStringLiteral("digest")).toString());
     const QUrl url(asset.value(QStringLiteral("browser_download_url")).toString());
     const auto size = asset.value(QStringLiteral("size")).toInteger();

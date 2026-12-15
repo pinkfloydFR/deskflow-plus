@@ -156,8 +156,7 @@ void Updater::askToUpdate(const Release &release)
     return;
   m_asking = true;
 
-  // a portable copy can't be installed over, so it's only pointed at the download
-  const auto portable = Settings::isPortableMode();
+  const auto portable = false; // a portable copy updates through the background service too
 
   // at sign-in the window is hidden, and the question stands on its own
   QMessageBox message(m_window->isVisible() ? m_window : nullptr);
@@ -201,7 +200,7 @@ void Updater::askToUpdate(const Release &release)
 
 bool Updater::confirmInstall(const Release &release, QWidget *parent) const
 {
-  const auto portable = Settings::isPortableMode();
+  const auto portable = false;
 
   QMessageBox message(parent);
   message.setWindowTitle(tr("Update available"));
@@ -220,10 +219,6 @@ bool Updater::confirmInstall(const Release &release, QWidget *parent) const
 
 void Updater::install(const Release &release, QWidget *parent)
 {
-  if (Settings::isPortableMode()) {
-    QDesktopServices::openUrl(release.pageUrl);
-    return;
-  }
   if (m_installing)
     return;
   m_installing = true;
@@ -249,11 +244,17 @@ void Updater::install(const Release &release, QWidget *parent)
     service->sendInstallUpdate(version);
   });
   const auto withoutService = [this, service, progress, release, parent = QPointer(parent)] {
-    qInfo("the background service can't install the update, so setup will ask for permission");
     service->deleteLater();
     if (progress)
       progress->deleteLater();
     m_installing = false;
+    if (Settings::isPortableMode()) {
+      // a portable copy is replaced by the service only; without it, point to the download
+      qInfo("the background service can't update a portable copy, opening the download page");
+      QDesktopServices::openUrl(release.pageUrl);
+      return;
+    }
+    qInfo("the background service can't install the update, so setup will ask for permission");
     installWithPermission(release, parent);
   };
   connect(service, &deskflow::gui::ipc::DaemonIpcClient::connectionFailed, this, withoutService);

@@ -37,6 +37,7 @@ Q_SIGNALS:
 private:
   void fail(const QString &reason);
   void runSetup(const QString &path);
+  void runPortableUpdate(const QString &zipPath);
 
   QNetworkAccessManager *m_network;
   QPointer<UpdateDownload> m_download;

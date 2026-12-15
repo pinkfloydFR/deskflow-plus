@@ -17,6 +17,8 @@
 #include <QCoreApplication>
 #include <QDateTime>
 #include <QDir>
+#include <QFile>
+#include <QProcess>
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
 #include <QSettings>
@@ -203,8 +205,96 @@ void DaemonUpdater::fail(const QString &reason)
   Q_EMIT status(QStringLiteral("failed"), reason);
 }
 
+void DaemonUpdater::runPortableUpdate(const QString &zipPath)
+{
+  // unpack next to the download, then a small script swaps the files once this service has stopped
+  const QDir updateDir(QFileInfo(zipPath).absolutePath());
+  const auto staging = updateDir.filePath(QStringLiteral("files"));
+  QDir(staging).removeRecursively();
+  QDir().mkpath(staging);
+
+  auto *tar = new QProcess(this);
+  connect(tar, &QProcess::finished, this, [this, tar, staging](int code, QProcess::ExitStatus exitStatus) {
+    tar->deleteLater();
+    if (exitStatus != QProcess::NormalExit || code != 0) {
+      fail(QStringLiteral("Couldn't unpack the update."));
+      return;
+    }
+
+    // the files may sit at the top of the zip, or in a single folder
+    QString source = staging;
+    if (!QFile::exists(source + QStringLiteral("/deskflow.exe"))) {
+      const auto folders = QDir(staging).entryList(QDir::Dirs | QDir::NoDotAndDotDot);
+      if (folders.size() == 1 && QFile::exists(staging + '/' + folders.first() + QStringLiteral("/deskflow.exe")))
+        source = staging + '/' + folders.first();
+      else {
+        fail(QStringLiteral("The update doesn't contain deskflow.exe."));
+        return;
+      }
+    }
+
+    const auto app = QDir::toNativeSeparators(QCoreApplication::applicationDirPath());
+    const auto script = QDir(QFileInfo(staging).absolutePath()).filePath(QStringLiteral("apply-update.cmd"));
+    QFile file(script);
+    if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate | QIODevice::Text)) {
+      fail(QStringLiteral("Couldn't prepare the update."));
+      return;
+    }
+    // settings\ is never replaced; the new service starts the app again, see restartAppAfterUpdate()
+    const auto text = QStringLiteral(
+                          "@echo off\r\n"
+                          "timeout /t 2 /nobreak >nul\r\n"
+                          "sc stop DeskflowPlus >nul 2>&1\r\n"
+                          "timeout /t 5 /nobreak >nul\r\n"
+                          "taskkill /f /im deskflow-core.exe >nul 2>&1\r\n"
+                          "taskkill /f /im deskflow.exe >nul 2>&1\r\n"
+                          "robocopy \"%1\" \"%2\" /E /XD settings /R:10 /W:2 /NFL /NDL /NJH /NJS /NP >nul\r\n"
+                          "sc start DeskflowPlus >nul 2>&1\r\n"
+    )
+                          .arg(QDir::toNativeSeparators(source), app);
+    file.write(text.toLocal8Bit());
+    file.close();
+
+    QSettings state(kStateKey, QSettings::Registry64Format);
+    state.setValue(kRestartValue, QDateTime::currentSecsSinceEpoch());
+    state.sync();
+
+    auto command = (QStringLiteral("cmd.exe /c \"\"") + QDir::toNativeSeparators(script) + QStringLiteral("\"\"")).toStdWString();
+    STARTUPINFOW startup{};
+    startup.cb = sizeof(startup);
+    PROCESS_INFORMATION process{};
+    // outside this service's job, if it has one, so stopping the service doesn't end the script
+    BOOL started = CreateProcessW(
+        nullptr, command.data(), nullptr, nullptr, FALSE, CREATE_NO_WINDOW | CREATE_BREAKAWAY_FROM_JOB, nullptr,
+        nullptr, &startup, &process
+    );
+    if (!started)
+      started = CreateProcessW(
+          nullptr, command.data(), nullptr, nullptr, FALSE, CREATE_NO_WINDOW, nullptr, nullptr, &startup, &process
+      );
+    if (!started) {
+      state.remove(kRestartValue);
+      fail(QStringLiteral("Couldn't start the update, error %1.").arg(GetLastError()));
+      return;
+    }
+    CloseHandle(process.hProcess);
+    CloseHandle(process.hThread);
+    LOG_INFO("unpacked the update and started the file swap: %s", qPrintable(QDir::toNativeSeparators(script)));
+    Q_EMIT status(QStringLiteral("installing"), {});
+  });
+  tar->start(
+      QStringLiteral("tar.exe"), {QStringLiteral("-xf"), QDir::toNativeSeparators(zipPath), QStringLiteral("-C"),
+                                  QDir::toNativeSeparators(staging)}
+  );
+}
+
 void DaemonUpdater::runSetup(const QString &path)
 {
+  if (path.endsWith(QStringLiteral(".zip"), Qt::CaseInsensitive)) {
+    runPortableUpdate(path);
+    return;
+  }
+
   // setup stops this service, and the one it starts afterwards starts the app again
   QSettings state(kStateKey, QSettings::Registry64Format);
   state.setValue(kRestartValue, QDateTime::currentSecsSinceEpoch());
