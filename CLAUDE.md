@@ -84,6 +84,10 @@ pour obtenir un dossier complet. Le build modifie les fichiers `translations/*.t
   il demande à la fenêtre (GUI) de lire la liste des fichiers copiés (`shellClipboardFiles`) et de déposer les fichiers
   reçus (`shellPutClipboardFiles`), comme pour le glisser-déposer. Code : `UserShell.cpp`, `CoreIpcServer.cpp`,
   `CoreProcess.cpp`, `ShellIntegrationWindows.cpp`, `FileTransferPlatformWindows.cpp`.
+- **1.0.6** : un client cherche de nouveaux fichiers copiés à chaque sortie du curseur (`Client::leave`), sans exiger qu'il
+  ne se croie pas propriétaire du presse-papiers : après une réception il se croit propriétaire, et sa copie suivante
+  n'était jamais proposée au serveur. Le relais vers la fenêtre journalise sa réponse. Copier-coller de fichiers validé
+  dans les deux sens, en mode Service.
 
 ## Points d'attention
 
