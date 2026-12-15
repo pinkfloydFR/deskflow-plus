@@ -299,6 +299,9 @@ ServerProxy::ConnectionResult ServerProxy::parseMessage(const uint8_t *code)
   }
 
   else if (memcmp(code, kMsgDClipboard, 4) == 0) {
+    // a big clipboard (a screenshot, say) holds the keep alives up behind it on a slow link, but data arriving
+    // means the server is alive: don't declare it dead in the middle of the transfer
+    resetKeepAliveAlarm();
     setClipboard();
   }
 
