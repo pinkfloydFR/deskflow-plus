@@ -1,0 +1,86 @@
+# Deskflow Plus (fork pinkfloydFR)
+
+Fork de `wesleypayton/deskflow-plus` (lui-même basé sur Deskflow 1.27). Branche par défaut : `master`.
+Ce fichier résume le fonctionnement spécifique à ce fork et les modifications faites en décembre 2026.
+Répondre à l'utilisateur en français.
+
+## Contexte d'usage
+
+- Serveur : PC « COLOSSUS » (`D:\_System\DeskflowPlus`), client : PC portable « PC-BARO ».
+- Les deux tournent en **copie portable** (dossier copiable, réglages dedans) avec le **service Windows `DeskflowPlus`**.
+- L'utilisateur veut : démarrage discret dans la zone de notification, contrôle des fenêtres admin, mises à jour automatiques.
+
+## Comportement ajouté dans ce fork
+
+### Démarrage toujours réduit (`src/lib/gui/MainWindow.cpp`, `Messages.cpp`)
+- `MainWindow::open()` masque toujours la fenêtre, quel que soit le réglage « Autohide » ou `--background`.
+- Tant que la fenêtre est masquée, aucune popup : adresse manquante, échec de démarrage du cœur, service hors ligne
+  (`daemonIpcClientConnectionFailed`) et erreurs critiques (`showErrorDialog`) vont dans le journal ou en bulle de
+  la zone de notification. Ainsi un serveur introuvable ne fait jamais apparaître la fenêtre.
+
+### Fenêtres admin = mode Service
+- Windows (UIPI) interdit à un processus utilisateur normal de piloter une fenêtre admin. Seul le démon
+  (service, droits système, `daemon/elevate=true`) lance un cœur capable de le faire.
+- En mode Bureau (`processMode=1`), ça ne marche pas. En mode Service (`processMode=0`), si.
+- **Le démon et l'appli doivent être du même build** : sinon « daemon ipc version mismatch » et le démon refuse.
+  Un démon d'une autre installation (ex. `Program Files\Deskflow Plus`) lance le cœur non modifié.
+- `MainWindow::isAdminServiceReady()` : le service existe ET pointe vers le `deskflow-daemon.exe` du dossier courant.
+- `MainWindow::installAdminService()` : écrit un `.cmd` temporaire et le lance en administrateur (une invite UAC) :
+  `sc stop`, `sc create` ou `sc config` (binPath vers ce dossier), `sc failure`, `sc start`. Puis il passe
+  `processMode=Service`, `daemon/elevate=true` et relance le cœur.
+- Au démarrage (4 s après), si le service n'est pas prêt : bulle « Click here to enable them » ; le clic lance
+  l'installation. Le menu de l'icône contient l'entrée « Enable admin windows support… », remplacée par
+  « ✅ Admin windows supported » (désactivée) quand tout est en place (`updateAdminServiceAction()`).
+- Si le dossier de l'appli change de place, la bulle réapparaît pour repointer le service.
+
+### Copie portable
+- Portable = présence de `settings\Deskflow Plus.conf` à côté de `deskflow.exe` (`Settings::isPortableMode()`).
+- Tout vit alors dans `settings\` : réglages, `deskflow-server.conf`, journal du démon, et **`settings\tls\`**
+  (`deskflow.pem` = identité de la machine, `trusted-clients` / `trusted-servers` = machines reconnues).
+- Changer de dossier de réglages sans copier `tls\` oblige à réassocier les deux machines (empreintes inconnues).
+
+### Mises à jour automatiques (`Updater.cpp`, `UpdateRelease.cpp`, `DaemonUpdater.cpp`)
+- Source : les releases de **ce fork** (`kUrlReleases` dans `src/lib/common/UrlConstants.h`).
+- Copie installée : asset `deskflow-plus-X.Y.Z-win-x64-setup.exe` (installeur MSI, comme upstream).
+- **Copie portable** : asset `deskflow-plus-X.Y.Z-win-x64-portable.zip`. Le service (`DaemonUpdater::runPortableUpdate`)
+  télécharge le zip, vérifie son SHA-256 (champ `digest` de GitHub), le dézippe (`tar.exe`), puis lance
+  `apply-update.cmd` : `sc stop` → arrêt des processus → `robocopy ... /XD settings` → `sc start`.
+  Au redémarrage, le nouveau service relance l'appli pour l'utilisateur connecté (`restartAppAfterUpdate`).
+  `settings\` n'est jamais écrasé.
+- Sans service, une copie portable se contente d'ouvrir la page de la release.
+- Le premier contrôle a lieu 30 s après le lancement, puis toutes les 24 h. Réglage : `gui/updateMode`
+  (`ask`, `always`, `never`) et `gui/updateTestBuilds`.
+- Piège : un build dont la version est plus basse que la dernière release se met à jour vers elle (c'est arrivé :
+  un build 1.0.1.2 a voulu installer la 1.0.1.4 d'upstream). La version vient du tag git, voir ci-dessous.
+
+## Compiler
+
+Chaîne d'outils (Windows) : `E:\____MESDEVS\MyDeskflow` (BuildTools VS, Qt 6.8.3 msvc2022_64, OpenSSL, Python).
+Script de build utilisé : `D:\Temp\build2.bat` (vcvars64, CMake + Ninja de BuildTools, configure dans
+`D:\Temp\dfp-build`, `-DBUILD_TESTS=OFF -DBUILD_INSTALLER=OFF`). Les binaires sortent dans `dfp-build\bin`.
+Il faut y ajouter à la main `legacy.dll`, `libcrypto-3-x64.dll`, `libssl-3-x64.dll` (copiées d'une installation existante)
+pour obtenir un dossier complet. Le build modifie les fichiers `translations/*.ts` : ne pas les commiter.
+
+## Publier une version
+
+1. Commiter, puis tag annoté `plus-vX.Y.Z` sur le commit (la version de l'appli vient du dernier tag
+   `plus-v*`, le 4e nombre compte les commits depuis le tag) et `git push origin master plus-vX.Y.Z`.
+2. Compiler (la version doit s'afficher `X.Y.Z.0`), compléter `bin` avec les 3 DLL OpenSSL.
+3. `deploy\windows\make-portable-zip.ps1 -BinDir <bin> -Version X.Y.Z -OutDir <dossier>` (crée aussi un
+   `settings\Deskflow Plus.conf` vide dans le zip, ce qui rend la copie portable).
+4. `gh release create plus-vX.Y.Z <zip> --repo pinkfloydFR/deskflow-plus --title "Deskflow Plus X.Y.Z" --notes "..."`.
+   Le nom du zip doit être exactement `deskflow-plus-X.Y.Z-win-x64-portable.zip`.
+5. Les deux PC proposent la mise à jour d'eux-mêmes. **Demander l'accord de l'utilisateur avant de publier.**
+
+## Historique des versions
+
+- **1.0.2** : démarrage toujours réduit et sans popup, installation du service en un clic, mises à jour par zip portable
+  depuis ce fork, ajout de `make-portable-zip.ps1`.
+- **1.0.3** : coche verte dans le menu de l'icône une fois le service en place.
+
+## Points d'attention
+
+- Ne pas cocher « service » (daemon) avec un démon d'une autre version : il lancerait le cœur d'origine non modifié.
+  Passer par le bouton « Enable admin windows support » qui repointe le service vers le bon dossier.
+- Un service `Deskflow` (upstream, `Program Files\Deskflow`) peut exister en parallèle : il est indépendant de `DeskflowPlus`.
+- Ne jamais commiter de réglages ni de certificats (`settings\`, `*.pem`).
