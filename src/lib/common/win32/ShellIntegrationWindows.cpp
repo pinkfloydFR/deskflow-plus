@@ -15,6 +15,8 @@
 #include <wrl/client.h>
 
 #include <array>
+#include <cstring>
+#include <string>
 #include <atomic>
 #include <future>
 #include <mutex>
@@ -430,6 +432,106 @@ void revealInFileManager(const std::vector<std::filesystem::path> &items)
       ILFree(child);
     ILFree(parent);
   });
+}
+
+std::vector<std::filesystem::path> clipboardFiles()
+{
+  std::vector<std::filesystem::path> items;
+  constexpr int kAttempts = 10;
+  constexpr DWORD kRetryMs = 50;
+
+  // the copying program may still be handing the list over, so a missing list is retried while
+  // other file formats show a copy is under way; plain text returns at once
+  for (int attempt = 0; attempt < kAttempts && items.empty(); ++attempt) {
+    if (attempt > 0)
+      Sleep(kRetryMs);
+    bool opened = false;
+    for (int i = 0; i < 10 && !(opened = OpenClipboard(nullptr)); ++i)
+      Sleep(20);
+    if (!opened)
+      return items;
+
+    if (!IsClipboardFormatAvailable(CF_HDROP)) {
+      bool filesComing = false;
+      for (const auto *name : {L"Shell IDList Array", L"FileNameW", L"FileName", L"Preferred DropEffect"})
+        filesComing = filesComing || IsClipboardFormatAvailable(RegisterClipboardFormatW(name));
+      CloseClipboard();
+      if (!filesComing)
+        break;
+      continue;
+    }
+
+    if (auto *drop = static_cast<HDROP>(GetClipboardData(CF_HDROP)); drop != nullptr) {
+      const auto count = DragQueryFileW(drop, 0xFFFFFFFF, nullptr, 0);
+      for (UINT i = 0; i < count; ++i) {
+        std::wstring path(DragQueryFileW(drop, i, nullptr, 0) + 1, L'\0');
+        path.resize(DragQueryFileW(drop, i, path.data(), static_cast<UINT>(path.size())));
+        items.emplace_back(path);
+      }
+    }
+    CloseClipboard();
+  }
+  return items;
+}
+
+namespace {
+HGLOBAL toGlobal(const void *data, size_t size)
+{
+  HGLOBAL global = GlobalAlloc(GMEM_MOVEABLE | GMEM_ZEROINIT, size);
+  if (global == nullptr)
+    return nullptr;
+  if (size > 0)
+    std::memcpy(GlobalLock(global), data, size);
+  GlobalUnlock(global);
+  return global;
+}
+} // namespace
+
+bool putClipboardFiles(const std::vector<std::filesystem::path> &items)
+{
+  if (items.empty())
+    return false;
+  static HWND owner =
+      CreateWindowExW(0, L"STATIC", L"", 0, 0, 0, 0, 0, HWND_MESSAGE, nullptr, GetModuleHandleW(nullptr), nullptr);
+  bool opened = false;
+  for (int i = 0; i < 10 && !(opened = OpenClipboard(owner)); ++i)
+    Sleep(20);
+  if (!opened)
+    return false;
+
+  std::wstring text;
+  if (const auto handle = GetClipboardData(CF_UNICODETEXT); handle != nullptr) {
+    if (const auto *chars = static_cast<const wchar_t *>(GlobalLock(handle)); chars != nullptr) {
+      text = chars;
+      GlobalUnlock(handle);
+    }
+  }
+  EmptyClipboard();
+
+  std::wstring paths;
+  for (const auto &item : items) {
+    paths += item.native();
+    paths += L'\0';
+  }
+  paths += L'\0';
+
+  DROPFILES header{};
+  header.pFiles = sizeof(DROPFILES);
+  header.fWide = TRUE;
+  std::string drop(sizeof(DROPFILES) + paths.size() * sizeof(wchar_t), '\0');
+  std::memcpy(drop.data(), &header, sizeof(header));
+  std::memcpy(drop.data() + sizeof(header), paths.data(), paths.size() * sizeof(wchar_t));
+
+  const bool ok = SetClipboardData(CF_HDROP, toGlobal(drop.data(), drop.size())) != nullptr;
+  const DWORD effect = DROPEFFECT_COPY;
+  SetClipboardData(RegisterClipboardFormatW(CFSTR_PREFERREDDROPEFFECT), toGlobal(&effect, sizeof(effect)));
+  if (!text.empty())
+    SetClipboardData(CF_UNICODETEXT, toGlobal(text.c_str(), (text.size() + 1) * sizeof(wchar_t)));
+  // the same marker MSWindowsClipboard uses, so the clipboard sync doesn't treat this as a new copy
+  const char marker = 0;
+  SetClipboardData(RegisterClipboardFormatW(L"Deskflow Ownership"), toGlobal(&marker, sizeof(marker)));
+  CloseClipboard();
+  return ok;
 }
 
 } // namespace deskflow::shell

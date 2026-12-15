@@ -62,6 +62,16 @@ void CoreIpcServer::processCommand(QLocalSocket *clientSocket, const QString &co
     userShell::setDragFiles(deskflow::shell::decodePaths(args));
     return;
   }
+  if (command == QStringLiteral("shellClipboardFiles")) {
+    // id|paths
+    const auto separator = args.indexOf('|');
+    if (separator > 0) {
+      userShell::deliverClipboardFiles(
+          args.left(separator).toULongLong(), deskflow::shell::decodePaths(args.mid(separator + 1))
+      );
+    }
+    return;
+  }
   if (command == QStringLiteral("shellDropFolder")) {
     // id|path|reveal
     const auto fields = args.split('|');

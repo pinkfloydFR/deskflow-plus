@@ -711,6 +711,17 @@ bool CoreProcess::handleUserShellCommand(const QString &command, const QString &
     }
     return true;
   }
+  if (command == "shellClipboardFiles") {
+    // the core runs as SYSTEM and can't see the user's clipboard; answered with id|paths
+    const auto files = deskflow::shell::encodePaths(deskflow::shell::clipboardFiles());
+    if (m_coreIpcClient != nullptr)
+      m_coreIpcClient->sendCommand(QStringLiteral("shellClipboardFiles"), QStringLiteral("%1|%2").arg(args, files));
+    return true;
+  }
+  if (command == "shellPutClipboardFiles") {
+    deskflow::shell::putClipboardFiles(deskflow::shell::decodePaths(args));
+    return true;
+  }
   if (command == "shellReveal") {
     deskflow::shell::revealInFileManager(deskflow::shell::decodePaths(args));
     return true;

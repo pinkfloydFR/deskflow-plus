@@ -36,6 +36,7 @@ std::filesystem::path g_tempFolder;
 std::vector<std::filesystem::path> g_dragFiles;
 uint64_t g_lastRequest = 0;
 std::map<uint64_t, std::optional<deskflow::shell::DropFolder>> g_requests;
+std::map<uint64_t, std::optional<std::vector<std::filesystem::path>>> g_clipboardRequests;
 
 bool runningAsSystem()
 {
@@ -110,6 +111,27 @@ std::optional<deskflow::shell::DropFolder> dropFolder()
   return folder;
 }
 
+std::optional<std::vector<std::filesystem::path>> clipboardFiles()
+{
+  std::unique_lock lock(g_mutex);
+  const auto id = ++g_lastRequest;
+  g_clipboardRequests[id] = std::nullopt;
+  lock.unlock();
+
+  send(QStringLiteral("shellClipboardFiles"), QString::number(id));
+
+  lock.lock();
+  g_answered.wait_for(lock, kAnswerTimeout, [id] { return g_clipboardRequests[id].has_value() || !g_connected; });
+  auto files = g_clipboardRequests[id];
+  g_clipboardRequests.erase(id);
+  return files;
+}
+
+void putClipboardFiles(const std::vector<std::filesystem::path> &files)
+{
+  send(QStringLiteral("shellPutClipboardFiles"), deskflow::shell::encodePaths(files));
+}
+
 std::filesystem::path tempFolder()
 {
   std::scoped_lock lock(g_mutex);
@@ -143,6 +165,16 @@ void deliverDropFolder(uint64_t id, const deskflow::shell::DropFolder &folder)
     std::scoped_lock lock(g_mutex);
     if (const auto request = g_requests.find(id); request != g_requests.end())
       request->second = folder;
+  }
+  g_answered.notify_all();
+}
+
+void deliverClipboardFiles(uint64_t id, const std::vector<std::filesystem::path> &files)
+{
+  {
+    std::scoped_lock lock(g_mutex);
+    if (const auto request = g_clipboardRequests.find(id); request != g_clipboardRequests.end())
+      request->second = files;
   }
   g_answered.notify_all();
 }

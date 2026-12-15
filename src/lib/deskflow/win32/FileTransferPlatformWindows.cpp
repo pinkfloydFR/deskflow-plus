@@ -16,6 +16,8 @@
 #include <cstring>
 #include <string>
 
+namespace userShell = deskflow::core::ipc::userShell;
+
 namespace deskflow::transfer::platform {
 
 namespace {
@@ -62,6 +64,12 @@ HGLOBAL copyToGlobal(const void *data, size_t size)
 
 std::vector<std::filesystem::path> filesOnClipboard()
 {
+  // running as SYSTEM, the user's clipboard is the GUI's to read
+  if (userShell::delegated()) {
+    const auto files = userShell::clipboardFiles();
+    return files.value_or(std::vector<std::filesystem::path>{});
+  }
+
   std::vector<std::filesystem::path> items;
   bool sawFileList = false;
 
@@ -124,6 +132,11 @@ std::vector<std::filesystem::path> filesOnClipboard()
 
 bool putFilesOnClipboard(const std::vector<std::filesystem::path> &items)
 {
+  if (!items.empty() && userShell::delegated()) {
+    userShell::putClipboardFiles(items);
+    return true;
+  }
+
   if (items.empty() || !openClipboard(clipboardWindow()))
     return false;
 

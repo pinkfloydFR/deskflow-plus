@@ -50,6 +50,12 @@ void nudgeCursor();
 
 //@}
 
+//! The files copied on the clipboard, retried while a copy is still under way; empty if there are none
+std::vector<std::filesystem::path> clipboardFiles();
+
+//! Put files on the clipboard so that pasting copies them; any text already there is kept
+bool putClipboardFiles(const std::vector<std::filesystem::path> &items);
+
 //! The folder window or desktop under the cursor, otherwise a Deskflow folder in Downloads
 DropFolder dropFolderAtCursor();
 

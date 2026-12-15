@@ -43,6 +43,12 @@ free to receive the answer.
 */
 std::optional<deskflow::shell::DropFolder> dropFolder();
 
+//! The files on the user's clipboard, read by the GUI; nullopt if it didn't answer in time
+std::optional<std::vector<std::filesystem::path>> clipboardFiles();
+
+//! Have the GUI put files on the user's clipboard
+void putClipboardFiles(const std::vector<std::filesystem::path> &files);
+
 //! The signed in user's temp folder, as the GUI reported it
 std::filesystem::path tempFolder();
 
@@ -51,6 +57,7 @@ std::filesystem::path tempFolder();
 void helperConnected(const std::filesystem::path &tempFolder);
 void helperDisconnected();
 void deliverDropFolder(uint64_t id, const deskflow::shell::DropFolder &folder);
+void deliverClipboardFiles(uint64_t id, const std::vector<std::filesystem::path> &files);
 //@}
 
 } // namespace deskflow::core::ipc::userShell
