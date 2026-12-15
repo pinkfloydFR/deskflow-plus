@@ -88,8 +88,21 @@ pour obtenir un dossier complet. Le build modifie les fichiers `translations/*.t
   ne se croie pas propriétaire du presse-papiers : après une réception il se croit propriétaire, et sa copie suivante
   n'était jamais proposée au serveur. Le relais vers la fenêtre journalise sa réponse. Copier-coller de fichiers validé
   dans les deux sens, en mode Service.
+- **1.0.7** : le relais presse-papiers vers la fenêtre n'attend plus que 0,8 s ; sans réponse, la fenêtre est laissée
+  tranquille 30 s (`UserShell.cpp`), pour qu'une fenêtre figée ne bloque pas le cœur.
+- **1.0.8** : côté client, des données de presse-papiers qui arrivent comptent comme un signe de vie du serveur
+  (`ServerProxy.cpp`, `resetKeepAliveAlarm`). Avant, un gros presse-papiers (capture d'écran) retardait les keep-alives
+  de plus de 3 s : « server is dead », reconnexion, renvoi du presse-papiers, en boucle, curseur figé sur le portable.
+- **1.0.9** : sous Windows le presse-papiers n'est envoyé qu'une fois. Les ids 0 (clipboard) et 1 (« sélection » X11)
+  désignent le même presse-papiers Windows : on n'envoie plus l'id 1 (`ClientProxy1_6.cpp`, `ServerProxy.cpp`).
 
 ## Points d'attention
+
+- Les gros presse-papiers (images) passent par le même flux TCP que la souris : ils figent le curseur le temps de
+  l'envoi. Si le portable « flappe » (`is dead` côté serveur, `server is dead` côté client), regarder d'abord ce que
+  contient le presse-papiers du serveur (lignes `bitmap:` et `sent clipboard size=` dans le journal).
+- Après la création d'une release, l'API GitHub peut ne pas la lister pendant environ une minute : relancer l'appli
+  plus tard pour que le contrôle de 30 s la trouve (sinon le prochain contrôle est dans 24 h).
 
 - En mode Service, tout ce qui touche la session de l'utilisateur (presse-papiers, glisser-déposer, dossiers) doit passer
   par le relais `userShell` vers la fenêtre ; le cœur SYSTEM ne le voit pas. Après une mise à jour, laisser les deux PC
