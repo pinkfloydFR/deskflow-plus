@@ -91,6 +91,7 @@ private:
   void serverConfigSaving();
   void coreProcessError(CoreProcess::Error error);
   void installAdminService();
+  void updateAdminServiceAction();
 #ifdef Q_OS_WIN
   static bool isAdminServiceReady();
 #endif

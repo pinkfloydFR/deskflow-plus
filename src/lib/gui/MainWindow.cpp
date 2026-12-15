@@ -480,6 +480,16 @@ bool MainWindow::isAdminServiceReady()
 }
 #endif
 
+void MainWindow::updateAdminServiceAction()
+{
+#ifdef Q_OS_WIN
+  // a green check once the service is in place, otherwise the entry that sets it up
+  const bool ready = isAdminServiceReady();
+  m_actionInstallService->setEnabled(!ready);
+  m_actionInstallService->setText(ready ? tr("\u2705 Admin windows supported") : tr("Enable &admin windows support…"));
+#endif
+}
+
 void MainWindow::installAdminService()
 {
 #ifdef Q_OS_WIN
@@ -546,7 +556,7 @@ void MainWindow::installAdminService()
 
   Settings::setValue(Settings::Core::ProcessMode, Settings::ProcessMode::Service);
   Settings::setValue(Settings::Daemon::Elevate, true);
-  m_actionInstallService->setVisible(false);
+  updateAdminServiceAction();
   m_coreProcess.restart();
   m_trayIcon->showMessage(
       kDisplayName, tr("Background service installed: admin windows are now supported."), QSystemTrayIcon::Information
@@ -943,11 +953,9 @@ void MainWindow::setupTrayIcon()
   );
 #ifdef Q_OS_WIN
   // Windows only lets a SYSTEM process drive admin windows (UIPI), so offer to set up the background service
-  if (!isAdminServiceReady()) {
-    m_actionInstallService->setText(tr("Enable &admin windows support…"));
-    connect(m_actionInstallService, &QAction::triggered, this, &MainWindow::installAdminService);
-    trayMenu->addAction(m_actionInstallService);
-  }
+  connect(m_actionInstallService, &QAction::triggered, this, &MainWindow::installAdminService);
+  updateAdminServiceAction();
+  trayMenu->addAction(m_actionInstallService);
 #endif
   trayMenu->insertSeparator(m_actionMinimize);
   trayMenu->insertSeparator(m_actionTrayQuit);
