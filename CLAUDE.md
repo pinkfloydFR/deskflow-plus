@@ -98,6 +98,8 @@ pour obtenir un dossier complet. Le build modifie les fichiers `translations/*.t
 - **1.0.10** : interblocage au collage de fichiers reçus. En posant les fichiers, la fenêtre appelle `EmptyClipboard`, qui
   attend que le cœur (ancien propriétaire) traite un message ; au même moment le cœur attendait la réponse de la fenêtre
   (curseur qui ressort aussitôt). Le cœur traite désormais les messages envoyés pendant son attente (`UserShell.cpp`).
+- **1.0.11** : entrée « Rechercher des mises à jour » dans le menu Aide et dans le menu de l'icône (`MainWindow.cpp`), qui
+  appelle `Updater::checkNow`. Fenêtre masquée, la réponse s'affiche seule (`Updater.cpp`).
 
 ## Points d'attention
 

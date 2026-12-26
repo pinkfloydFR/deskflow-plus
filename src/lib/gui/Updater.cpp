@@ -110,11 +110,14 @@ void Updater::check(QWidget *parent, bool manual)
     if (manual)
       Q_EMIT checkFinished();
 
+    // asked for from the tray the window is hidden, and the answer stands on its own
+    auto *over = parent && parent->isVisible() ? parent.data() : nullptr;
+
     if (failed) {
       qWarning("couldn't check for updates: %s", qPrintable(reply->errorString()));
       if (manual && parent)
         QMessageBox::warning(
-            parent, tr("Check for updates"), tr("Couldn't check for updates: %1").arg(reply->errorString())
+            over, tr("Check for updates"), tr("Couldn't check for updates: %1").arg(reply->errorString())
         );
       return;
     }
@@ -125,7 +128,7 @@ void Updater::check(QWidget *parent, bool manual)
       qDebug("%s is the newest version", kVersion);
       if (manual && parent)
         QMessageBox::information(
-            parent, tr("Check for updates"), tr("You have the newest version of %1, %2.").arg(kDisplayName, kVersion)
+            over, tr("Check for updates"), tr("You have the newest version of %1, %2.").arg(kDisplayName, kVersion)
         );
       return;
     }
@@ -135,7 +138,7 @@ void Updater::check(QWidget *parent, bool manual)
     Q_EMIT updateFound(release->version.toString());
 
     if (manual) {
-      if (parent && confirmInstall(*release, parent))
+      if (parent && confirmInstall(*release, over))
         install(*release, parent);
       return;
     }

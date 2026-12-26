@@ -229,6 +229,7 @@ private:
   QAction *m_actionStopCore = nullptr;
   QAction *m_actionShowHelp = nullptr;
   QAction *m_actionSaveLogs = nullptr;
+  QAction *m_actionCheckUpdates = nullptr;
 
   // Network monitoring
   NetworkMonitor *m_networkMonitor = nullptr;

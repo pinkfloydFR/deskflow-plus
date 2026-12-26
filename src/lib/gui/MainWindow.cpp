@@ -93,6 +93,7 @@ MainWindow::MainWindow()
       m_actionStopCore{new QAction(this)},
       m_actionShowHelp{new QAction(this)},
       m_actionSaveLogs{new QAction(this)},
+      m_actionCheckUpdates{new QAction(this)},
       m_networkMonitor{new NetworkMonitor(this)}
 {
   ui->setupUi(this);
@@ -136,6 +137,9 @@ MainWindow::MainWindow()
   m_actionShowHelp->setIcon(QIcon::fromTheme(QStringLiteral("question")));
   m_actionShowHelp->setMenuRole(QAction::NoRole);
   m_actionShowHelp->setShortcut(QKeySequence::HelpContents);
+
+  m_actionCheckUpdates->setIcon(QIcon::fromTheme(QStringLiteral("view-refresh")));
+  m_actionCheckUpdates->setMenuRole(QAction::NoRole);
 
   // Setup the Instance Checking
   // In case of a previous crash remove first
@@ -272,6 +276,12 @@ void MainWindow::connectSlots()
 
   connect(m_actionAbout, &QAction::triggered, this, &MainWindow::openAboutDialog);
   connect(m_actionSaveLogs, &QAction::triggered, this, &MainWindow::saveLogs);
+  // one check at a time, however often the entry is clicked
+  connect(m_actionCheckUpdates, &QAction::triggered, this, [this] {
+    m_actionCheckUpdates->setEnabled(false);
+    m_updater.checkNow(this);
+  });
+  connect(&m_updater, &Updater::checkFinished, this, [this] { m_actionCheckUpdates->setEnabled(true); });
   connect(m_trayIcon, &QSystemTrayIcon::messageClicked, this, [this] {
     if (m_adminPromptPending) {
       m_adminPromptPending = false;
@@ -961,6 +971,7 @@ void MainWindow::createMenuBar()
   m_menuHelp->addAction(m_actionAbout);
   m_menuHelp->addAction(m_actionShowHelp);
   m_menuHelp->addAction(m_actionSaveLogs);
+  m_menuHelp->addAction(m_actionCheckUpdates);
 
   auto menuBar = new QMenuBar(this);
   menuBar->addMenu(m_menuFile);
@@ -983,6 +994,7 @@ void MainWindow::setupTrayIcon()
   updateAdminServiceAction();
   trayMenu->addAction(m_actionInstallService);
 #endif
+  trayMenu->addAction(m_actionCheckUpdates);
   trayMenu->insertSeparator(m_actionMinimize);
   trayMenu->insertSeparator(m_actionTrayQuit);
   m_trayIcon->setContextMenu(trayMenu);
@@ -1376,6 +1388,8 @@ void MainWindow::updateText()
 
   m_actionShowHelp->setText(tr("View &Help"));
   m_actionSaveLogs->setText(tr("Save &Logs for a Bug Report..."));
+  // the updater's own text, already translated
+  m_actionCheckUpdates->setText(Updater::tr("Check for updates"));
 
   //: start / restart core shortcut
   m_actionStartCore->setShortcut(QKeySequence(tr("Ctrl+S")));
