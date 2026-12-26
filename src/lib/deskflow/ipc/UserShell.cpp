@@ -34,6 +34,16 @@ constexpr auto kAnswerTimeout = std::chrono::seconds(2);
 constexpr auto kClipboardTimeout = std::chrono::milliseconds(800);
 constexpr auto kClipboardBackoff = std::chrono::seconds(30);
 std::chrono::steady_clock::time_point g_clipboardBackoffUntil;
+constexpr auto kClipboardPoll = std::chrono::milliseconds(5);
+
+// lets messages other processes are waiting on through, without taking anything off the queue
+void dispatchSentMessages()
+{
+#ifdef _WIN32
+  MSG msg;
+  PeekMessage(&msg, nullptr, 0, 0, PM_NOREMOVE | PM_QS_SENDMESSAGE);
+#endif
+}
 
 std::mutex g_mutex;
 std::condition_variable g_answered;
@@ -129,7 +139,15 @@ std::optional<std::vector<std::filesystem::path>> clipboardFiles()
   send(QStringLiteral("shellClipboardFiles"), QString::number(id));
 
   lock.lock();
-  g_answered.wait_for(lock, kClipboardTimeout, [id] { return g_clipboardRequests[id].has_value() || !g_connected; });
+  const auto deadline = std::chrono::steady_clock::now() + kClipboardTimeout;
+  const auto answered = [id] { return g_clipboardRequests[id].has_value() || !g_connected; };
+  while (!g_answered.wait_for(lock, kClipboardPoll, answered) && std::chrono::steady_clock::now() < deadline) {
+    // the window may be putting received files on the clipboard, and emptying it waits for this thread to handle
+    // the message sent to the previous owner: handle those, or neither side gets anywhere until the timeout
+    lock.unlock();
+    dispatchSentMessages();
+    lock.lock();
+  }
   auto files = g_clipboardRequests[id];
   g_clipboardRequests.erase(id);
   if (!files) {

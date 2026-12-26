@@ -95,6 +95,9 @@ pour obtenir un dossier complet. Le build modifie les fichiers `translations/*.t
   de plus de 3 s : « server is dead », reconnexion, renvoi du presse-papiers, en boucle, curseur figé sur le portable.
 - **1.0.9** : sous Windows le presse-papiers n'est envoyé qu'une fois. Les ids 0 (clipboard) et 1 (« sélection » X11)
   désignent le même presse-papiers Windows : on n'envoie plus l'id 1 (`ClientProxy1_6.cpp`, `ServerProxy.cpp`).
+- **1.0.10** : interblocage au collage de fichiers reçus. En posant les fichiers, la fenêtre appelle `EmptyClipboard`, qui
+  attend que le cœur (ancien propriétaire) traite un message ; au même moment le cœur attendait la réponse de la fenêtre
+  (curseur qui ressort aussitôt). Le cœur traite désormais les messages envoyés pendant son attente (`UserShell.cpp`).
 
 ## Points d'attention
 
