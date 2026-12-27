@@ -105,7 +105,8 @@ pour obtenir un dossier complet. Le build modifie les fichiers `translations/*.t
   dialogues existants, limités à une rubrique par `showOnly`, `showNetworkOnly` et `hideNetwork`), journal en page
   (`LogPage`). Couleurs, icônes et style dans `Theme.cpp` ; réglage `gui/theme` = `system`, `light` ou `dark`. Le titre
   donne la version et son état (`MainWindow::updateTitle`). `MainWindow.ui`, `LogDock` et l'onglet Ordinateurs n'existent
-  plus. Prévu ensuite : un journal lisible.
+  plus. Prévu ensuite : un journal lisible. Le zip contient enfin les traductions
+  de l'application (`deskflow_*.qm`) : jusque-là elle restait en anglais quelle que soit la langue.
 
 ## Points d'attention
 

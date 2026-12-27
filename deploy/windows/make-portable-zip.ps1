@@ -14,6 +14,9 @@ $stage = Join-Path $env:TEMP "dfp-portable-$Version"
 Remove-Item $stage -Recurse -Force -ErrorAction SilentlyContinue
 New-Item -ItemType Directory $stage | Out-Null
 Copy-Item (Join-Path $BinDir '*') $stage -Recurse -Force
+# the build leaves the app's own translations next to bin, only Qt's are in it
+Copy-Item (Join-Path $BinDir '..\translations\deskflow_*.qm') (Join-Path $stage 'translations')
+if (-not (Test-Path (Join-Path $stage 'translations\deskflow_fr.qm'))) { throw 'The translations are missing, build them first' }
 New-Item -ItemType Directory (Join-Path $stage 'settings') | Out-Null
 Set-Content -Path (Join-Path $stage 'settings\Deskflow Plus.conf') -Value "[gui]`r`nupdateMode=ask`r`n" -Encoding ascii
 $zip = Join-Path $OutDir "deskflow-plus-$Version-win-x64-portable.zip"
