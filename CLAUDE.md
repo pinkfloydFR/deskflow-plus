@@ -107,6 +107,9 @@ pour obtenir un dossier complet. Le build modifie les fichiers `translations/*.t
   donne la version et son état (`MainWindow::updateTitle`). `MainWindow.ui`, `LogDock` et l'onglet Ordinateurs n'existent
   plus. Prévu ensuite : un journal lisible. Le zip contient enfin les traductions
   de l'application (`deskflow_*.qm`) : jusque-là elle restait en anglais quelle que soit la langue.
+- **1.1.1** : les pages Application et Réseau ne se croient plus modifiées quand les mises à jour sont automatiques
+  (`updateMode=always` manquait dans la liste d'une copie portable, et enregistrer l'effaçait). Page Copier-coller :
+  chaque limite est expliquée.
 
 ## Points d'attention
 

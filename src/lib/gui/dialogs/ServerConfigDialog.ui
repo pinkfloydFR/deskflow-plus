@@ -171,56 +171,62 @@
         <number>12</number>
        </property>
        <item>
-        <layout class="QHBoxLayout" name="layoutClipboard">
-         <item>
-          <widget class="QCheckBox" name="cbEnableClipboard">
-           <property name="sizePolicy">
-            <sizepolicy hsizetype="Minimum" vsizetype="Preferred">
-             <horstretch>0</horstretch>
-             <verstretch>0</verstretch>
-            </sizepolicy>
-           </property>
-           <property name="text">
-            <string>Enable clipboard sharing</string>
-           </property>
-           <property name="checked">
-            <bool>true</bool>
-           </property>
-          </widget>
-         </item>
-         <item>
-          <spacer name="horizontalSpacer">
+        <widget class="QCheckBox" name="cbEnableClipboard">
+         <property name="text">
+          <string>Share what's copied between the computers</string>
+         </property>
+         <property name="checked">
+          <bool>true</bool>
+         </property>
+        </widget>
+       </item>
+       <item>
+        <layout class="QGridLayout" name="layoutClipboard" columnstretch="0,1">
+         <property name="horizontalSpacing">
+          <number>16</number>
+         </property>
+         <property name="verticalSpacing">
+          <number>4</number>
+         </property>
+         <item row="0" column="0">
+          <spacer name="gapClipboardText">
            <property name="orientation">
-            <enum>Qt::Orientation::Horizontal</enum>
+            <enum>Qt::Orientation::Vertical</enum>
+           </property>
+           <property name="sizeType">
+            <enum>QSizePolicy::Policy::Fixed</enum>
            </property>
            <property name="sizeHint" stdset="0">
             <size>
-             <width>40</width>
-             <height>20</height>
+             <width>20</width>
+             <height>12</height>
             </size>
            </property>
           </spacer>
          </item>
-         <item>
-          <widget class="QLabel" name="label_7">
+         <item row="1" column="0" colspan="1">
+          <widget class="QLabel" name="lblClipboardLimit">
            <property name="text">
-            <string>Limit to:</string>
+            <string>Text and images, up to</string>
            </property>
           </widget>
          </item>
-         <item>
+         <item row="1" column="1">
           <widget class="QSpinBox" name="sbClipboardSizeLimit">
-           <property name="enabled">
-            <bool>false</bool>
-           </property>
            <property name="sizePolicy">
             <sizepolicy hsizetype="Maximum" vsizetype="Fixed">
              <horstretch>0</horstretch>
              <verstretch>0</verstretch>
             </sizepolicy>
            </property>
+           <property name="minimumSize">
+            <size>
+             <width>120</width>
+             <height>0</height>
+            </size>
+           </property>
            <property name="suffix">
-            <string>MB</string>
+            <string> MB</string>
            </property>
            <property name="maximum">
             <number>10000</number>
@@ -230,37 +236,43 @@
            </property>
           </widget>
          </item>
-         <item>
-          <spacer name="horizontalSpacer_3">
+         <item row="2" column="0" colspan="2">
+          <widget class="QLabel" name="lblClipboardLimitNote">
+           <property name="text">
+            <string>For what's copied inside an app, such as text, a picture or a screenshot. Anything larger isn't sent. A large picture can make the mouse stutter while it goes across.</string>
+           </property>
+           <property name="wordWrap">
+            <bool>true</bool>
+           </property>
+           <property name="role" stdset="0">
+            <string notr="true">note</string>
+           </property>
+          </widget>
+         </item>
+         <item row="3" column="0">
+          <spacer name="gapClipboardFiles">
            <property name="orientation">
-            <enum>Qt::Orientation::Horizontal</enum>
+            <enum>Qt::Orientation::Vertical</enum>
            </property>
            <property name="sizeType">
             <enum>QSizePolicy::Policy::Fixed</enum>
            </property>
            <property name="sizeHint" stdset="0">
             <size>
-             <width>50</width>
-             <height>20</height>
+             <width>20</width>
+             <height>12</height>
             </size>
            </property>
           </spacer>
          </item>
-        </layout>
-       </item>
-       <item>
-        <layout class="QHBoxLayout" name="layoutFileCopy">
-         <item>
+         <item row="4" column="0" colspan="1">
           <widget class="QLabel" name="labelFileCopyLimit">
            <property name="text">
-            <string>Copied files limit:</string>
-           </property>
-           <property name="toolTip">
-            <string>Files copied in Explorer follow the cursor to another computer, up to this size. 0 turns it off.</string>
+            <string>Files and folders, up to</string>
            </property>
           </widget>
          </item>
-         <item>
+         <item row="4" column="1">
           <widget class="QSpinBox" name="sbFileCopyLimit">
            <property name="sizePolicy">
             <sizepolicy hsizetype="Maximum" vsizetype="Fixed">
@@ -268,8 +280,14 @@
              <verstretch>0</verstretch>
             </sizepolicy>
            </property>
+           <property name="minimumSize">
+            <size>
+             <width>120</width>
+             <height>0</height>
+            </size>
+           </property>
            <property name="suffix">
-            <string>MB</string>
+            <string> MB</string>
            </property>
            <property name="maximum">
             <number>100000</number>
@@ -279,18 +297,18 @@
            </property>
           </widget>
          </item>
-         <item>
-          <spacer name="horizontalSpacerFileCopy">
-           <property name="orientation">
-            <enum>Qt::Orientation::Horizontal</enum>
+         <item row="5" column="0" colspan="2">
+          <widget class="QLabel" name="lblFileCopyLimitNote">
+           <property name="text">
+            <string>For what's copied in Explorer, counting everything in one copy. Anything larger isn't sent. 0 turns it off.</string>
            </property>
-           <property name="sizeHint" stdset="0">
-            <size>
-             <width>40</width>
-             <height>20</height>
-            </size>
+           <property name="wordWrap">
+            <bool>true</bool>
            </property>
-          </spacer>
+           <property name="role" stdset="0">
+            <string notr="true">note</string>
+           </property>
+          </widget>
          </item>
         </layout>
        </item>

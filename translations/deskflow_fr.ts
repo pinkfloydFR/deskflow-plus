@@ -1552,23 +1552,23 @@ Installer ou mettre à jour le service %1 maintenant&#xa0;? Windows demandera un
     </message>
     <message>
         <source>Enable clipboard sharing</source>
-        <translation>Partager le presse-papiers</translation>
+        <translation type="vanished">Partager le presse-papiers</translation>
     </message>
     <message>
         <source>Limit to:</source>
-        <translation>Limite :</translation>
+        <translation type="vanished">Limite :</translation>
     </message>
     <message>
         <source>MB</source>
-        <translation>Mo</translation>
+        <translation type="vanished">Mo</translation>
     </message>
     <message>
         <source>Copied files limit:</source>
-        <translation>Limite des fichiers copiés :</translation>
+        <translation type="vanished">Limite des fichiers copiés :</translation>
     </message>
     <message>
         <source>Files copied in Explorer follow the cursor to another computer, up to this size. 0 turns it off.</source>
-        <translation>Les fichiers copiés dans l’Explorateur suivent le curseur vers un autre ordinateur, jusqu’à cette taille. 0 désactive cette fonction.</translation>
+        <translation type="vanished">Les fichiers copiés dans l’Explorateur suivent le curseur vers un autre ordinateur, jusqu’à cette taille. 0 désactive cette fonction.</translation>
     </message>
     <message>
         <source>&amp;Switching</source>
@@ -1654,6 +1654,30 @@ Activer ce réglage désactive la configuration graphique du serveur.</translati
     <message>
         <source>Network</source>
         <translation>Réseau</translation>
+    </message>
+    <message>
+        <source>Share what&apos;s copied between the computers</source>
+        <translation>Partager ce qui est copié entre les ordinateurs</translation>
+    </message>
+    <message>
+        <source>Text and images, up to</source>
+        <translation>Texte et images, jusqu&apos;à</translation>
+    </message>
+    <message>
+        <source> MB</source>
+        <translation> Mo</translation>
+    </message>
+    <message>
+        <source>For what&apos;s copied inside an app, such as text, a picture or a screenshot. Anything larger isn&apos;t sent. A large picture can make the mouse stutter while it goes across.</source>
+        <translation>Pour ce qui est copié dans une application&#xa0;: du texte, une image, une capture d&apos;écran. Au-delà, rien n&apos;est envoyé. Une grosse image peut faire saccader la souris le temps du transfert.</translation>
+    </message>
+    <message>
+        <source>Files and folders, up to</source>
+        <translation>Fichiers et dossiers, jusqu&apos;à</translation>
+    </message>
+    <message>
+        <source>For what&apos;s copied in Explorer, counting everything in one copy. Anything larger isn&apos;t sent. 0 turns it off.</source>
+        <translation>Pour ce qui est copié dans l&apos;Explorateur, en comptant tout ce que contient une même copie. Au-delà, rien n&apos;est envoyé. 0 désactive cette copie.</translation>
     </message>
 </context>
 <context>

@@ -281,9 +281,6 @@ void SettingsDialog::updateText()
       {Mode::Never, tr("Don't check"), tr("Don't look for new versions")}
   };
   for (const auto &[mode, text, toolTip] : updateModes) {
-    // a portable copy can only be pointed at the download page
-    if (mode == Mode::Always && Settings::isPortableMode())
-      continue;
     const auto value = updates::modeToString(mode);
     auto index = ui->comboUpdates->findData(value);
     if (index == -1) {
