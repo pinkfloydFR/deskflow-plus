@@ -47,6 +47,14 @@ public:
     int slowestStepMs = 0;
   };
 
+  //! The cursor came here, so the time since its last move was spent on another computer
+  void entered()
+  {
+    m_lastMove = {};
+    m_gapBeforeBatch = {};
+    m_movesInBatch = 0;
+  }
+
   //! A move arrived from the other computer
   void moveArrived(Clock::time_point now)
   {

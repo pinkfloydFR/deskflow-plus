@@ -1122,7 +1122,7 @@ Il se connecte à celui qui a le clavier et la souris. C&apos;est un client.</tr
     </message>
     <message>
         <source>The network held it up, for %1 ms at worst. Wi-Fi is often the cause.</source>
-        <translation>Le réseau l&apos;a retenue, %1 ms au pire. Le Wi-Fi en est souvent la cause.</translation>
+        <translation type="vanished">Le réseau l&apos;a retenue, %1 ms au pire. Le Wi-Fi en est souvent la cause.</translation>
     </message>
     <message>
         <source>This computer was busy, for %1 ms at worst.</source>
@@ -1187,6 +1187,10 @@ Il se connecte à celui qui a le clavier et la souris. C&apos;est un client.</tr
     <message>
         <source>%1 days</source>
         <translation>%1 jours</translation>
+    </message>
+    <message>
+        <source>Its moves arrived late from the server, by %1 ms at worst. The network or a busy server can cause it.</source>
+        <translation>Ses mouvements sont arrivés en retard du serveur, de %1 ms au pire. Le réseau ou un serveur occupé peut en être la cause.</translation>
     </message>
 </context>
 <context>

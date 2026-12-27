@@ -13,6 +13,7 @@ private Q_SLOTS:
   void steadyMovesAreQuiet();
   void pausingTheMouseIsQuiet();
   void heldUpMovesAreReported();
+  void timeOnAnotherComputerIsQuiet();
   void slowStepsAreReported();
   void reportsAreSpacedOut();
 };

@@ -395,7 +395,7 @@ QString LogPage::noteOf(const Activity &activity)
     return activity.problem ? tr("Messages take %1 ms to go there and back.").arg(activity.amount)
                             : tr("For %1").arg(lasted);
   case Kind::MouseLate:
-    return tr("The network held it up, for %1 ms at worst. Wi-Fi is often the cause.").arg(activity.amount);
+    return tr("Its moves arrived late from the server, by %1 ms at worst. The network or a busy server can cause it.").arg(activity.amount);
   case Kind::MouseBusy:
     return tr("This computer was busy, for %1 ms at worst.").arg(activity.amount);
   case Kind::TooLarge:

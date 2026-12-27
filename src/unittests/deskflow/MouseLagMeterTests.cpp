@@ -78,6 +78,22 @@ void MouseLagMeterTests::heldUpMovesAreReported()
   QCOMPARE(report->slowSteps, 0);
 }
 
+void MouseLagMeterTests::timeOnAnotherComputerIsQuiet()
+{
+  MouseLagMeter meter;
+  batch(meter, kStart, 1);
+  // the cursor went to the other computer for a moment and came back fast
+  meter.entered();
+  batch(meter, kStart + 900ms, 8);
+  QVERIFY(!meter.takeReport(kStart + 900ms));
+
+  // moves held up after that are still noticed
+  batch(meter, kStart + 1100ms, 8);
+  const auto report = meter.takeReport(kStart + 1100ms);
+  QVERIFY(report.has_value());
+  QCOMPARE(report->longestGapMs, 200);
+}
+
 void MouseLagMeterTests::slowStepsAreReported()
 {
   MouseLagMeter meter;

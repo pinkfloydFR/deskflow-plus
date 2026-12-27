@@ -98,7 +98,7 @@ téléchargement, et il suffit de décompresser le zip par-dessus l'ancien dossi
 | La souris ne passe pas à un endroit | Seules les lignes vertes laissent passer : rapprochez les écrans sur la carte |
 | La souris est sans effet sur une fenêtre | C'est une fenêtre administrateur, voir plus haut |
 | Une image ou un fichier n'arrive pas | Sa taille dépasse la limite de la page **Copier-coller** |
-| La souris saccade | Souvent le Wi-Fi, ou une grosse image en cours de copie |
+| La souris saccade | Wi-Fi faible, réseau chargé ou grosse image en cours de copie |
 
 La page **Journal** raconte ce qui s'est passé : connexions, copies, mises à jour et problèmes, avec quoi faire.
 
