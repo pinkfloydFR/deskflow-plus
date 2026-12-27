@@ -22,6 +22,7 @@
 #include "gui/core/CoreProcess.h"
 #include "gui/core/NetworkMonitor.h"
 #include "net/Fingerprint.h"
+#include "widgets/Sidebar.h"
 
 #ifdef Q_OS_MACOS
 #include "gui/OSXHelpers.h"
@@ -32,12 +33,11 @@ class QMenu;
 class QLocalServer;
 
 class DeskflowApplication;
-class LogDock;
+class HomePage;
+class LogPage;
+class QStackedWidget;
+class SettingsPage;
 class StatusBar;
-
-namespace Ui {
-class MainWindow;
-}
 
 namespace deskflow::gui::ipc {
 class DaemonIpcClient;
@@ -79,14 +79,17 @@ public:
 
 protected:
   void changeEvent(QEvent *e) override;
-  bool eventFilter(QObject *obj, QEvent *event) override;
 
 private:
-  /**
-   * @brief updateText Update all text not in the UI
-   */
   void updateText();
-  void toggleLogVisible(bool visible);
+  //! The app's name and version, and whether that's the newest
+  void updateTitle();
+
+  //! Opens a page, unless the open one has changes the user would rather stay with
+  void openPage(Sidebar::Page page);
+  SettingsPage *makeSettingsPage(Sidebar::Page page);
+  void closeSettingsPage();
+  void settingsPageSaved();
 
   void settingsChanged(const QString &key = QString());
   void serverConfigSaving();
@@ -100,11 +103,10 @@ private:
   void coreProcessStateChanged(ProcessState state);
 
   void trayIconActivated(QSystemTrayIcon::ActivationReason reason);
-  void serverConnectionConfigureClient(const QString &clientName);
+  void addNewClient(const QString &clientName);
 
   void clearSettings();
   void openAboutDialog();
-  void openSettings();
   void findServers();
   void saveLogs();
   void startCore();
@@ -116,12 +118,11 @@ private:
   void updateSecurityIcon(bool visible);
   void updateNetworkInfo();
 
-  void coreModeToggled(bool checked);
+  void setCoreMode(CoreMode mode);
   void updateModeControls();
   void updateModeControlLabels();
-  std::unique_ptr<Ui::MainWindow> ui;
 
-  void createMenuBar();
+  void createMenus();
   void setupTrayIcon();
   void applyConfig();
   void setTrayIcon();
@@ -137,21 +138,17 @@ private:
   void updateFingerprintButton();
   void updateComputerName();
   void saveSettings() const;
-  void applyReportedShapes();
   //! Read this computer's monitors again, and pass any change on to the running server
   void refreshLocalMonitors();
   void showFileTransferStatus(
       const QString &phase, bool incoming, bool dragged, qulonglong done, qulonglong total, const QString &detail
   );
-  void showConfigureServer(const QString &message);
-  void showConfigureClient();
   void restoreWindow();
   void setupControls();
   void showFirstConnectedMessage();
   void updateStatus();
   void showAndActivate();
-  void showHostNameEditor();
-  void setHostName();
+  void renameComputer();
   void daemonIpcClientConnectionFailed();
   void toggleCanRunCore(bool enableButtons);
   void remoteHostChanged(const QString &newRemoteHost);
@@ -190,30 +187,31 @@ private:
   ServerConfig m_serverConfig;
   // clients the server's connection to is slow, and how many milliseconds a round trip takes
   QMap<QString, int> m_slowConnections;
-
-  // the latest monitors each client reported, re-applied after the server settings are saved
-  QMap<QString, QList<QRect>> m_reportedShapes;
   // a display change arrives as a burst of signals, so wait for it to settle before reading the monitors
   QTimer *m_monitorsTimer = nullptr;
   deskflow::gui::CoreProcess m_coreProcess;
   QSet<QString> m_ignoredClients;
   bool m_newClientPromptShowing = false;
-  bool m_serverConfigDialogVisible = false;
-  QSize m_expandedSize = QSize();
+  QStringList m_clients;
   QStringList m_checkedClients;
   QStringList m_checkedServers;
   QSystemTrayIcon *m_trayIcon = nullptr;
   QLocalServer *m_guiDupeChecker = nullptr;
   deskflow::gui::ipc::DaemonIpcClient *m_daemonIpcClient = nullptr;
 
-  LogDock *m_logDock;
+  Sidebar *m_sidebar = nullptr;
+  QStackedWidget *m_pages = nullptr;
+  HomePage *m_home = nullptr;
+  LogPage *m_logPage = nullptr;
+  // the open page of settings, made when it's opened so it always shows them as they are
+  SettingsPage *m_settingsPage = nullptr;
   StatusBar *m_statusBar = nullptr;
 
-  // Window Menu
-  QMenu *m_menuFile = nullptr;
-  QMenu *m_menuEdit = nullptr;
-  QMenu *m_menuView = nullptr;
-  QMenu *m_menuHelp = nullptr;
+  QMenu *m_menuTools = nullptr;
+
+  // what the last check for updates found
+  bool m_upToDate = false;
+  QString m_newVersion;
 
   // Window Actions
   QAction *m_actionAbout = nullptr;
@@ -229,6 +227,7 @@ private:
   QAction *m_actionStopCore = nullptr;
   QAction *m_actionShowHelp = nullptr;
   QAction *m_actionSaveLogs = nullptr;
+  QAction *m_actionExportConfig = nullptr;
   QAction *m_actionCheckUpdates = nullptr;
 
   // Network monitoring

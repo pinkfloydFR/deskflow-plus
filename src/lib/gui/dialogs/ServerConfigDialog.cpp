@@ -14,9 +14,7 @@
 #include "common/PlatformInfo.h"
 #include "common/Settings.h"
 #include "dialogs/ActionDialog.h"
-#include "dialogs/ComputerSettingsDialog.h"
 #include "dialogs/HotkeyDialog.h"
-#include "gui/LocalMonitors.h"
 #include "gui/widgets/SettingsDialogButtonBox.h"
 
 #include <QFileDialog>
@@ -27,13 +25,10 @@ using enum ComputerConfig::SwitchCorner;
 ServerConfigDialog::ServerConfigDialog(QWidget *parent, ServerConfig &config)
     : QDialog(parent, Qt::WindowTitleHint | Qt::WindowSystemMenuHint),
       ui{std::make_unique<Ui::ServerConfigDialog>()},
-      m_columns{Settings::value(Settings::Server::GridWidth).toInt()},
-      m_rows{Settings::value(Settings::Server::GridHeight).toInt()},
       m_originalServerConfig(config),
       m_originalServerConfigIsExternal(config.useExternalConfig()),
       m_originalServerConfigUsesExternalFile(config.configFile()),
       m_serverConfig(config),
-      m_computerSetupModel(m_serverConfig.computers(), m_columns, m_rows),
       m_buttonBox{new SettingsDialogButtonBox(this)}
 {
   ui->setupUi(this);
@@ -42,9 +37,6 @@ ServerConfigDialog::ServerConfigDialog(QWidget *parent, ServerConfig &config)
 
   loadFromConfig();
 
-  ui->lblRemoveComputer->setPixmap(QIcon::fromTheme("user-trash").pixmap(QSize(64, 64)));
-  ui->lblNewComputer->setEnabled(!model().isFull());
-  ui->lblNewComputer->setPixmap(QIcon::fromTheme("video-display").pixmap(QSize(64, 64)));
   ui->btnBrowseConfigFile->setIcon(QIcon::fromTheme(QIcon::ThemeIcon::DocumentOpen));
 
   if (!deskflow::platform::isWindows())
@@ -54,9 +46,16 @@ ServerConfigDialog::ServerConfigDialog(QWidget *parent, ServerConfig &config)
 
 ServerConfigDialog::~ServerConfigDialog() = default;
 
-bool ServerConfigDialog::addClient(const QString &clientName)
+void ServerConfigDialog::showOnly(Section section)
 {
-  return addComputer(clientName, true);
+  const QList<QWidget *> tabs = {ui->tabHotkeys, ui->tabClipboard, ui->tabSwitching, ui->tabNetwork};
+  for (qsizetype i = 0; i < tabs.size(); ++i) {
+    if (i != static_cast<qsizetype>(section))
+      ui->tabWidget->removeTab(ui->tabWidget->indexOf(tabs.at(i)));
+  }
+  ui->tabWidget->setTabBarAutoHide(true);
+  m_onlySection = section;
+  setButtonBoxEnabledButtons();
 }
 
 void ServerConfigDialog::save()
@@ -71,9 +70,8 @@ void ServerConfigDialog::save()
       return;
     }
   }
-  // now that the dialog has been accepted, copy the new server config to the
-  // original one, which is a reference to the one in MainWindow.
-  setOriginalServerConfig(serverConfig());
+  // only the hotkeys are edited here. the computers in the original may have moved or changed since it was copied
+  m_originalServerConfig.hotkeys() = m_serverConfig.hotkeys();
   if (Settings::value(Settings::Server::EnableClipboard).toBool() != m_enableClipboard) {
     Settings::setValue(Settings::Server::XdpRestoreToken, QString());
     Settings::setValue(Settings::Server::XdpClipboardRetried, false);
@@ -97,19 +95,7 @@ void ServerConfigDialog::save()
   Settings::setValue(Settings::Server::ExternalConfig, ui->groupExternalConfig->isChecked());
   Settings::setValue(Settings::Server::ExternalConfigFile, ui->lineConfigFile->text());
 
-  QStringList computerNames;
-  const auto computerList = m_computerSetupModel.m_computers;
-  for (const auto &computer : computerList) {
-    const auto &computerName = computer.name();
-    if (computerName.isEmpty())
-      continue;
-    computerNames.append(QStringLiteral("computer_%1").arg(computerName));
-    Settings::setValue(Settings::Computer::Aliases.arg(computerName), computer.aliases());
-    Settings::setValue(Settings::Computer::Name.arg(computerName), computerName);
-  }
-  // Write the computer list now too, or it keeps computers whose settings were just removed until the app quits.
-  m_serverConfig.commit();
-  Settings::removeUnknownComputers(computerNames);
+  m_originalServerConfig.commit();
   QDialog::accept();
 }
 
@@ -376,22 +362,10 @@ void ServerConfigDialog::toggleWin32Foreground(bool enabled)
   setButtonBoxEnabledButtons();
 }
 
-void ServerConfigDialog::addClient()
-{
-  addComputer("", false);
-}
-
-void ServerConfigDialog::onComputerRemoved()
-{
-  ui->lblNewComputer->setEnabled(true);
-  setButtonBoxEnabledButtons();
-}
-
 void ServerConfigDialog::toggleExternalConfig(bool checked)
 {
   ui->widgetExternalConfigControls->setEnabled(checked);
-  ui->tabWidget->setTabEnabled(0, !checked);
-  ui->tabWidget->setTabEnabled(1, !checked);
+  ui->tabHotkeys->setEnabled(!checked);
   serverConfig().setUseExternalConfig(checked);
   setButtonBoxEnabledButtons();
 }
@@ -442,23 +416,6 @@ void ServerConfigDialog::loadFromConfig()
   for (const Hotkey &hotkey : std::as_const(serverConfig().hotkeys()))
     ui->listHotkeys->addItem(hotkey.text());
 
-  auto &computers = serverConfig().computers();
-  auto server = std::ranges::find_if(computers, [this](const Computer &computer) {
-    return (computer.name() == serverConfig().getServerName());
-  });
-
-  if (server == computers.end()) {
-    Computer serverComputer(serverConfig().getServerName());
-    serverComputer.markAsServer();
-    serverComputer.setMonitors(deskflow::gui::localMonitors());
-    computers.placeInLayout(serverComputer);
-    model().computer(m_columns / 2, m_rows / 2) = serverComputer;
-  } else {
-    server->markAsServer();
-  }
-
-  // set the model once the server is in place so the canvas shows it
-  ui->computerLayoutView->setModel(&m_computerSetupModel);
   updateControls();
 }
 
@@ -468,9 +425,6 @@ void ServerConfigDialog::resetFromSettings()
   m_serverConfig.setConfigFile(m_originalServerConfigUsesExternalFile);
   m_serverConfig.setUseExternalConfig(m_originalServerConfigIsExternal);
   loadFromConfig();
-  if (ui->tabWidget->currentWidget() == ui->tabComputers) {
-    ui->computerLayoutView->reload();
-  }
 }
 
 void ServerConfigDialog::refreshControls()
@@ -508,8 +462,6 @@ void ServerConfigDialog::initConnections() const
   connect(m_buttonBox, &SettingsDialogButtonBox::rejected, this, &ServerConfigDialog::cancel);
   connect(m_buttonBox, &SettingsDialogButtonBox::reset, this, &ServerConfigDialog::resetFromSettings);
   connect(m_buttonBox, &SettingsDialogButtonBox::restoreDefault, this, &ServerConfigDialog::restoreFromDefaults);
-  connect(ui->tabWidget, &QTabWidget::currentChanged, this, &ServerConfigDialog::setButtonBoxEnabledButtons);
-  connect(ui->lblRemoveComputer, &RemoveComputerWidget::computerRemoved, this, &ServerConfigDialog::onComputerRemoved);
   connect(ui->btnNewHotkey, &QPushButton::clicked, this, &ServerConfigDialog::addHotkey);
   connect(ui->btnEditHotkey, &QPushButton::clicked, this, &ServerConfigDialog::editHotkey);
   connect(ui->btnRemoveHotkey, &QPushButton::clicked, this, &ServerConfigDialog::removeHotkey);
@@ -560,13 +512,6 @@ void ServerConfigDialog::initConnections() const
       ui->cbDefaultLockToComputerState, &QCheckBox::toggled, this, &ServerConfigDialog::toggleDefaultLockToComputerState
   );
   connect(ui->cbDisableLockToComputer, &QCheckBox::toggled, this, &ServerConfigDialog::toggleLockToComputer);
-  connect(
-      &m_computerSetupModel, &ComputerSetupModel::computersChanged, this,
-      &ServerConfigDialog::setButtonBoxEnabledButtons
-  );
-  connect(&m_computerSetupModel, &ComputerSetupModel::computersChanged, this, [this] {
-    ui->lblNewComputer->setEnabled(!m_computerSetupModel.isFull());
-  });
   connect(Settings::instance(), &Settings::settingsWritableChanged, this, &ServerConfigDialog::updateControls);
 }
 
@@ -595,25 +540,30 @@ void ServerConfigDialog::updateControls() const
 
 void ServerConfigDialog::restoreFromDefaults()
 {
-  m_protocol = networkProtocolFromString(Settings::defaultValue(Settings::Server::Protocol).toString());
-  m_enableHeartbeat = Settings::defaultValue(Settings::Server::EnableHeartbeat).toBool();
-  m_heartbeatRate = Settings::defaultValue(Settings::Server::Heartbeat).toInt();
-  m_relativeMouseMoves = Settings::defaultValue(Settings::Server::RelativeMouseMoves).toBool();
-  m_win32keepForeground = Settings::defaultValue(Settings::Server::Win32KeepForeground).toBool();
-  m_enableSwitchDelay = Settings::defaultValue(Settings::Server::EnableSwitchDelay).toBool();
-  m_switchDelay = Settings::defaultValue(Settings::Server::SwitchDelay).toInt();
-  m_enableSwitchDoubleTap = Settings::defaultValue(Settings::Server::EnableSwitchDoubleTap).toBool();
-  m_switchDoubleTap = Settings::defaultValue(Settings::Server::SwitchDoubleTap).toInt();
-  m_blockCorners = Settings::defaultValue(Settings::Server::BlockCorners).toBool();
-  m_blockCornerSize = Settings::defaultValue(Settings::Server::BlockCornerSize).toInt();
-  m_defaultLockToComputerState = Settings::defaultValue(Settings::Server::DefaultLockToComputerState).toBool();
-  m_disableLockToComputer = Settings::defaultValue(Settings::Server::DisableLockToComputer).toBool();
-  m_enableClipboard = Settings::defaultValue(Settings::Server::EnableClipboard).toBool();
-  m_clipboardSize = Settings::defaultValue(Settings::Server::ClipboardSize).toUInt();
-  m_fileCopyLimit = Settings::defaultValue(Settings::Server::FileCopyLimit).toInt();
-
-  ui->groupExternalConfig->setChecked(Settings::defaultValue(Settings::Server::ExternalConfig).toBool());
-  ui->lineConfigFile->setText(Settings::defaultValue(Settings::Server::ExternalConfigFile).toString());
+  if (shows(Section::Network)) {
+    m_protocol = networkProtocolFromString(Settings::defaultValue(Settings::Server::Protocol).toString());
+    m_enableHeartbeat = Settings::defaultValue(Settings::Server::EnableHeartbeat).toBool();
+    m_heartbeatRate = Settings::defaultValue(Settings::Server::Heartbeat).toInt();
+    ui->groupExternalConfig->setChecked(Settings::defaultValue(Settings::Server::ExternalConfig).toBool());
+    ui->lineConfigFile->setText(Settings::defaultValue(Settings::Server::ExternalConfigFile).toString());
+  }
+  if (shows(Section::Switching)) {
+    m_relativeMouseMoves = Settings::defaultValue(Settings::Server::RelativeMouseMoves).toBool();
+    m_win32keepForeground = Settings::defaultValue(Settings::Server::Win32KeepForeground).toBool();
+    m_enableSwitchDelay = Settings::defaultValue(Settings::Server::EnableSwitchDelay).toBool();
+    m_switchDelay = Settings::defaultValue(Settings::Server::SwitchDelay).toInt();
+    m_enableSwitchDoubleTap = Settings::defaultValue(Settings::Server::EnableSwitchDoubleTap).toBool();
+    m_switchDoubleTap = Settings::defaultValue(Settings::Server::SwitchDoubleTap).toInt();
+    m_blockCorners = Settings::defaultValue(Settings::Server::BlockCorners).toBool();
+    m_blockCornerSize = Settings::defaultValue(Settings::Server::BlockCornerSize).toInt();
+    m_defaultLockToComputerState = Settings::defaultValue(Settings::Server::DefaultLockToComputerState).toBool();
+    m_disableLockToComputer = Settings::defaultValue(Settings::Server::DisableLockToComputer).toBool();
+  }
+  if (shows(Section::Clipboard)) {
+    m_enableClipboard = Settings::defaultValue(Settings::Server::EnableClipboard).toBool();
+    m_clipboardSize = Settings::defaultValue(Settings::Server::ClipboardSize).toUInt();
+    m_fileCopyLimit = Settings::defaultValue(Settings::Server::FileCopyLimit).toInt();
+  }
 
   refreshControls();
   updateControls();
@@ -628,21 +578,6 @@ void ServerConfigDialog::setServerConfig()
   }
   serverConfig().setConfigFile(configFile);
   setButtonBoxEnabledButtons();
-}
-
-bool ServerConfigDialog::addComputer(const QString &clientName, bool doSilent)
-{
-  bool isAccepted = false;
-  Computer newComputer(clientName);
-
-  if (ComputerSettingsDialog dlg(this, &newComputer, &model().m_computers);
-      doSilent || dlg.exec() == QDialog::Accepted) {
-    model().addComputer(newComputer);
-    isAccepted = true;
-  }
-
-  ui->lblNewComputer->setEnabled(!model().isFull());
-  return isAccepted;
 }
 
 bool ServerConfigDialog::isGeneralConfigModified() const
@@ -669,30 +604,36 @@ bool ServerConfigDialog::isGeneralConfigModified() const
 
 bool ServerConfigDialog::isGeneralConfigDefault() const
 {
-  return ui->groupExternalConfig->isChecked() == Settings::defaultValue(Settings::Server::ExternalConfig).toBool() &&
-         ui->lineConfigFile->text() == Settings::defaultValue(Settings::Server::ExternalConfigFile).toString() &&
-         m_protocol == networkProtocolFromString(Settings::defaultValue(Settings::Server::Protocol).toString()) &&
-         m_enableClipboard == Settings::defaultValue(Settings::Server::EnableClipboard).toBool() &&
-         m_clipboardSize == Settings::defaultValue(Settings::Server::ClipboardSize).toUInt() &&
-         m_fileCopyLimit == Settings::defaultValue(Settings::Server::FileCopyLimit).toInt() &&
-         m_enableHeartbeat == Settings::defaultValue(Settings::Server::EnableHeartbeat).toBool() &&
-         m_heartbeatRate == Settings::defaultValue(Settings::Server::Heartbeat).toInt() &&
-         m_enableSwitchDelay == Settings::defaultValue(Settings::Server::EnableSwitchDelay).toBool() &&
-         m_switchDelay == Settings::defaultValue(Settings::Server::SwitchDelay).toInt() &&
-         m_enableSwitchDoubleTap == Settings::defaultValue(Settings::Server::EnableSwitchDoubleTap).toBool() &&
-         m_switchDoubleTap == Settings::defaultValue(Settings::Server::SwitchDoubleTap).toInt() &&
-         m_blockCorners == Settings::defaultValue(Settings::Server::BlockCorners).toBool() &&
-         m_blockCornerSize == Settings::defaultValue(Settings::Server::BlockCornerSize).toInt() &&
-         m_relativeMouseMoves == Settings::defaultValue(Settings::Server::RelativeMouseMoves).toBool() &&
-         m_win32keepForeground == Settings::defaultValue(Settings::Server::Win32KeepForeground).toBool() &&
-         m_disableLockToComputer == Settings::defaultValue(Settings::Server::DisableLockToComputer).toBool() &&
-         m_defaultLockToComputerState == Settings::defaultValue(Settings::Server::DefaultLockToComputerState).toBool();
+  const bool network =
+      ui->groupExternalConfig->isChecked() == Settings::defaultValue(Settings::Server::ExternalConfig).toBool() &&
+      ui->lineConfigFile->text() == Settings::defaultValue(Settings::Server::ExternalConfigFile).toString() &&
+      m_protocol == networkProtocolFromString(Settings::defaultValue(Settings::Server::Protocol).toString()) &&
+      m_enableHeartbeat == Settings::defaultValue(Settings::Server::EnableHeartbeat).toBool() &&
+      m_heartbeatRate == Settings::defaultValue(Settings::Server::Heartbeat).toInt();
+  const bool switching =
+      m_enableSwitchDelay == Settings::defaultValue(Settings::Server::EnableSwitchDelay).toBool() &&
+      m_switchDelay == Settings::defaultValue(Settings::Server::SwitchDelay).toInt() &&
+      m_enableSwitchDoubleTap == Settings::defaultValue(Settings::Server::EnableSwitchDoubleTap).toBool() &&
+      m_switchDoubleTap == Settings::defaultValue(Settings::Server::SwitchDoubleTap).toInt() &&
+      m_blockCorners == Settings::defaultValue(Settings::Server::BlockCorners).toBool() &&
+      m_blockCornerSize == Settings::defaultValue(Settings::Server::BlockCornerSize).toInt() &&
+      m_relativeMouseMoves == Settings::defaultValue(Settings::Server::RelativeMouseMoves).toBool() &&
+      m_win32keepForeground == Settings::defaultValue(Settings::Server::Win32KeepForeground).toBool() &&
+      m_disableLockToComputer == Settings::defaultValue(Settings::Server::DisableLockToComputer).toBool() &&
+      m_defaultLockToComputerState == Settings::defaultValue(Settings::Server::DefaultLockToComputerState).toBool();
+  const bool clipboard =
+      m_enableClipboard == Settings::defaultValue(Settings::Server::EnableClipboard).toBool() &&
+      m_clipboardSize == Settings::defaultValue(Settings::Server::ClipboardSize).toUInt() &&
+      m_fileCopyLimit == Settings::defaultValue(Settings::Server::FileCopyLimit).toInt();
+  return (!shows(Section::Network) || network) && (!shows(Section::Switching) || switching) &&
+         (!shows(Section::Clipboard) || clipboard);
 }
 
 void ServerConfigDialog::setButtonBoxEnabledButtons() const
 {
   const bool writable = Settings::isWritable();
-  m_buttonBox->enableSave(writable && (isGeneralConfigModified() || !(m_originalServerConfig == m_serverConfig)));
-  m_buttonBox->enableReset(writable && (isGeneralConfigModified() || !(m_originalServerConfig == m_serverConfig)));
-  m_buttonBox->enableRestoreDefaults(writable && !isGeneralConfigDefault() && ui->tabWidget->currentIndex() == 2);
+  const bool modified = isGeneralConfigModified() || !(m_originalServerConfig.hotkeys() == m_serverConfig.hotkeys());
+  m_buttonBox->enableSave(writable && modified);
+  m_buttonBox->enableReset(writable && modified);
+  m_buttonBox->enableRestoreDefaults(writable && !isGeneralConfigDefault());
 }

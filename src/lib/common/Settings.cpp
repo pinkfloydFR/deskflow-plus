@@ -373,6 +373,9 @@ QVariant Settings::defaultValue(const QString &key)
   if (key == Gui::UpdateMode)
     return QStringLiteral("ask");
 
+  if (key == Gui::Theme)
+    return QStringLiteral("system");
+
   // someone running a test build gets the next one
   if (key == Gui::UpdateTestBuilds)
     return deskflow::updates::isTestBuild(deskflow::updates::currentVersion());

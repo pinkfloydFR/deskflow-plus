@@ -17,6 +17,7 @@ StatusBar::StatusBar(QWidget *parent)
     : QStatusBar{parent},
       m_btnFingerprint{new QPushButton(this)},
       m_lblSecurityIcon{new QLabel(this)},
+      m_lblSecurity{new QLabel(this)},
       m_lblStatus{new QLabel(this)},
       m_btnUpdate{new QPushButton(this)},
       m_lblSlowConnection{new QLabel(this)},
@@ -37,12 +38,18 @@ StatusBar::StatusBar(QWidget *parent)
   m_lblSecurityIcon->setFixedSize(iconSize);
   m_lblSecurityIcon->setScaledContents(true);
   insertPermanentWidget(1, m_lblSecurityIcon);
+  m_lblSecurity->setVisible(false);
 
-  m_lblStatus->setText(tr("%1 is not running").arg(kDisplayName));
+  setStatusText(tr("%1 is not running").arg(kDisplayName));
   insertPermanentWidget(2, m_lblStatus, 1);
+  // the status takes all the room there is, so messages are shown in its place
+  connect(this, &QStatusBar::messageChanged, this, [this](const QString &message) {
+    m_lblStatus->setText(message.isEmpty() ? m_statusText : message);
+  });
 
   m_lblSlowConnection->setVisible(false);
   insertPermanentWidget(3, m_lblSlowConnection);
+  insertPermanentWidget(4, m_lblSecurity);
 
   m_btnUpdate->setVisible(false);
   m_btnUpdate->setFlat(true);
@@ -50,13 +57,14 @@ StatusBar::StatusBar(QWidget *parent)
   m_btnUpdate->setIcon(QIcon::fromTheme(QStringLiteral("software-updates-release")));
   m_btnUpdate->setFixedHeight(btnHeight);
   m_btnUpdate->setIconSize(iconSize);
-  insertPermanentWidget(4, m_btnUpdate);
+  insertPermanentWidget(5, m_btnUpdate);
   connect(m_btnUpdate, &QPushButton::clicked, this, &StatusBar::requestUpdateVersion);
 
   m_retryTimer->setInterval(1000);
   m_retryTimer->setSingleShot(false);
   connect(m_retryTimer, &QTimer::timeout, this, &StatusBar::updateTimerLabel);
 
+  setContentsMargins(8, 0, 16, 0);
   updateText();
   adjustSize();
 }
@@ -71,22 +79,22 @@ void StatusBar::setStatus(ConnectionState connectionState, ProcessState processS
     using enum ProcessState;
     case Starting:
       m_connectionInterval = -1;
-      m_lblStatus->setText(tr("%1 is starting...").arg(kDisplayName));
+      setStatusText(tr("%1 is starting...").arg(kDisplayName));
       break;
 
     case RetryPending:
       m_connectionInterval = -1;
-      m_lblStatus->setText(tr("%1 will retry in a moment...").arg(kDisplayName));
+      setStatusText(tr("%1 will retry in a moment...").arg(kDisplayName));
       break;
 
     case Stopping:
         m_connectionInterval = -1;
-      m_lblStatus->setText(tr("%1 is stopping...").arg(kDisplayName));
+      setStatusText(tr("%1 is stopping...").arg(kDisplayName));
       break;
 
     case Stopped:
       m_connectionInterval = -1;
-      m_lblStatus->setText(tr("%1 is not running").arg(kDisplayName));
+      setStatusText(tr("%1 is not running").arg(kDisplayName));
       break;
 
     case Started: {
@@ -96,7 +104,7 @@ void StatusBar::setStatus(ConnectionState connectionState, ProcessState processS
         case Listening: {
           if (isServer) {
             setSecurityIconVisible(true);
-            m_lblStatus->setText(tr("%1 is waiting for clients").arg(kDisplayName));
+            setStatusText(tr("%1 is waiting for clients").arg(kDisplayName));
           }
           break;
         }
@@ -111,14 +119,14 @@ void StatusBar::setStatus(ConnectionState connectionState, ProcessState processS
           setSecurityIconVisible(true);
           m_connectionInterval = -1;
           if (!isServer) {
-            m_lblStatus->setText(tr("%1 is connected as client of %2")
+            setStatusText(tr("%1 is connected as client of %2")
                                      .arg(kDisplayName, Settings::value(Settings::Client::RemoteHost).toString()));
           }
           break;
         }
 
         case Disconnected:
-          m_lblStatus->setText(tr("%1 is disconnected").arg(kDisplayName));
+          setStatusText(tr("%1 is disconnected").arg(kDisplayName));
           m_connectionInterval = -1;
           break;
       }
@@ -129,7 +137,7 @@ void StatusBar::setStatus(ConnectionState connectionState, ProcessState processS
 void StatusBar::setServerClients(const QStringList &clients)
 {
   if (clients.isEmpty()) {
-    m_lblStatus->setText(tr("%1 is waiting for clients").arg(kDisplayName));
+    setStatusText(tr("%1 is waiting for clients").arg(kDisplayName));
     m_lblStatus->setToolTip("");
     return;
   }
@@ -141,7 +149,7 @@ void StatusBar::setServerClients(const QStringList &clients)
   //: %2 will be a list of at least one client
   //: %n will be replaced by the number of clients (n is >=1), it is not requried to be in the translation
   const auto text = tr("%1 is connected, with %n client(s): %2", "", clientCount).arg(kDisplayName, clients.join(comma));
-  m_lblStatus->setText(text);
+  setStatusText(text);
 
   const auto toolTipString = clientCount == 1 ? "" : tr("Clients:\n %1").arg(clients.join(newLine));
   m_lblStatus->setToolTip(toolTipString);
@@ -150,6 +158,7 @@ void StatusBar::setServerClients(const QStringList &clients)
 void StatusBar::setSecurityIconVisible(bool visible)
 {
   m_lblSecurityIcon->setVisible(visible);
+  m_lblSecurity->setVisible(visible);
 }
 
 void StatusBar::setConnectionInterval(int newInterval)
@@ -159,7 +168,7 @@ void StatusBar::setConnectionInterval(int newInterval)
 
 bool StatusBar::securityIconVisible() const
 {
-  return m_lblSecurityIcon->isVisible();
+  return !m_lblSecurityIcon->isHidden();
 }
 
 void StatusBar::setBtnFingerprintVisible(bool visible)
@@ -184,6 +193,15 @@ void StatusBar::changeEvent(QEvent *e)
   QStatusBar::changeEvent(e);
   if (e->type() == QEvent::LanguageChange)
     updateText();
+  else if (e->type() == QEvent::PaletteChange)
+    setSecurityIcon(m_encrypted);
+}
+
+void StatusBar::setStatusText(const QString &text)
+{
+  m_statusText = text;
+  if (currentMessage().isEmpty())
+    m_lblStatus->setText(text);
 }
 
 void StatusBar::updateText()
@@ -215,7 +233,7 @@ void StatusBar::updateTimerLabel()
     text = tr("%1 is waiting %2 seconds before the next retry").arg(kDisplayName, QString::number(m_connectionInterval));
     m_connectionInterval--;
   }
-  m_lblStatus->setText(text);
+  setStatusText(text);
 }
 
 void StatusBar::setSecurityIcon(bool encrypted)
@@ -231,4 +249,6 @@ void StatusBar::setSecurityLevel(const QString &securityLevel)
   m_securityLevel = securityLevel;
   const auto txt = m_encrypted ? tr("%1 Encryption Enabled").arg(m_securityLevel) : tr("Encryption Disabled");
   m_lblSecurityIcon->setToolTip(txt);
+  m_lblSecurity->setToolTip(txt);
+  m_lblSecurity->setText(m_encrypted ? tr("Encrypted connection") : tr("Encryption is off"));
 }

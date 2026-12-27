@@ -8,7 +8,7 @@
 
 #include "common/Settings.h"
 #include "gui/config/ServerConfig.h"
-#include "gui/dialogs/ServerConfigDialog.h"
+#include "gui/HomePage.h"
 #include "gui/widgets/ComputerLayoutView.h"
 
 #include <QGraphicsItem>
@@ -114,15 +114,16 @@ void ComputerLayoutTests::writesLayoutSection()
   }
 }
 
-void ComputerLayoutTests::dialogShowsEveryComputer()
+void ComputerLayoutTests::pageShowsEveryComputer()
 {
   ServerConfig config;
-  ServerConfigDialog dialog(nullptr, config);
-  dialog.resize(900, 600);
-  dialog.show();
-  QVERIFY(QTest::qWaitForWindowExposed(&dialog));
+  HomePage page(config);
+  page.setMode(Settings::CoreMode::Server);
+  page.resize(1100, 700);
+  page.show();
+  QVERIFY(QTest::qWaitForWindowExposed(&page));
 
-  const auto *view = dialog.findChild<ComputerLayoutView *>();
+  const auto *view = page.findChild<ComputerLayoutView *>();
   QVERIFY(view != nullptr);
   QCOMPARE(view->scene()->items().size(), 3);
 
@@ -132,17 +133,18 @@ void ComputerLayoutTests::dialogShowsEveryComputer()
     QVERIFY(visible.contains(item->sceneBoundingRect()));
 
   if (const auto snapshot = qEnvironmentVariable("DESKFLOW_LAYOUT_SNAPSHOT"); !snapshot.isEmpty())
-    dialog.grab().save(snapshot);
+    page.grab().save(snapshot);
 }
 
 void ComputerLayoutTests::dragMovesComputer()
 {
   ServerConfig config;
-  ServerConfigDialog dialog(nullptr, config);
-  dialog.resize(900, 600);
-  dialog.show();
-  QVERIFY(QTest::qWaitForWindowExposed(&dialog));
-  auto *view = dialog.findChild<ComputerLayoutView *>();
+  HomePage page(config);
+  page.setMode(Settings::CoreMode::Server);
+  page.resize(1100, 700);
+  page.show();
+  QVERIFY(QTest::qWaitForWindowExposed(&page));
+  auto *view = page.findChild<ComputerLayoutView *>();
 
   auto *laptop = itemAt(view, find(config, "laptop")->layoutRect());
   QVERIFY(laptop != nullptr);
@@ -157,11 +159,12 @@ void ComputerLayoutTests::dragMovesComputer()
 void ComputerLayoutTests::dragOntoAnotherSpringsBack()
 {
   ServerConfig config;
-  ServerConfigDialog dialog(nullptr, config);
-  dialog.resize(900, 600);
-  dialog.show();
-  QVERIFY(QTest::qWaitForWindowExposed(&dialog));
-  auto *view = dialog.findChild<ComputerLayoutView *>();
+  HomePage page(config);
+  page.setMode(Settings::CoreMode::Server);
+  page.resize(1100, 700);
+  page.show();
+  QVERIFY(QTest::qWaitForWindowExposed(&page));
+  auto *view = page.findChild<ComputerLayoutView *>();
 
   auto *laptop = itemAt(view, find(config, "laptop")->layoutRect());
   const auto *server = itemAt(view, find(config, "server")->layoutRect());

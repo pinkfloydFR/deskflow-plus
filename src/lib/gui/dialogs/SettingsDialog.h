@@ -26,6 +26,10 @@ public:
   SettingsDialog(QWidget *parent, const ServerConfig &serverConfig);
   ~SettingsDialog() override;
 
+  //! Leaves only the network settings, or everything but them, for a page of the main window
+  void showNetworkOnly();
+  void hideNetwork();
+
   //! Lets "Check now" be pressed again
   void updateCheckFinished();
 
@@ -92,6 +96,9 @@ private:
   void setButtonBoxEnabledButtons() const;
 
   bool m_interfaceSetOnLoad = false;
+  // restoring the defaults leaves alone the settings that aren't shown
+  bool m_showsNetwork = true;
+  bool m_showsOthers = true;
   std::unique_ptr<Ui::SettingsDialog> ui;
   const ServerConfig &m_serverConfig;
   SettingsDialogButtonBox *m_buttonBox = nullptr;

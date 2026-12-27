@@ -15,6 +15,7 @@
 #include "common/Settings.h"
 #include "common/UpdateRelease.h"
 #include "gui/LoginStartup.h"
+#include "gui/Theme.h"
 #include "gui/TlsUtility.h"
 #include "gui/core/NetworkMonitor.h"
 #include "gui/widgets/SettingsDialogButtonBox.h"
@@ -99,13 +100,24 @@ SettingsDialog::SettingsDialog(QWidget *parent, const ServerConfig &serverConfig
   loadFromConfig();
   logLevelChanged();
 
-  adjustSize();
-  QApplication::processEvents();
-  setFixedHeight(height());
-  setWindowFlags((windowFlags() | Qt::CustomizeWindowHint) & ~Qt::WindowMinMaxButtonsHint);
-
   setButtonBoxEnabledButtons();
   initConnections();
+}
+
+void SettingsDialog::showNetworkOnly()
+{
+  for (auto *tab : {ui->tabGeneral, ui->tabWindow, ui->tabLog, ui->tabAdvanced})
+    ui->tabWidget->removeTab(ui->tabWidget->indexOf(tab));
+  ui->tabWidget->setTabBarAutoHide(true);
+  m_showsOthers = false;
+  setButtonBoxEnabledButtons();
+}
+
+void SettingsDialog::hideNetwork()
+{
+  ui->tabWidget->removeTab(ui->tabWidget->indexOf(ui->tabNetwork));
+  m_showsNetwork = false;
+  setButtonBoxEnabledButtons();
 }
 
 void SettingsDialog::changeEvent(QEvent *e)
@@ -155,7 +167,11 @@ void SettingsDialog::initConnections() const
   connect(ui->cbUpdateTestBuilds, &QCheckBox::toggled, this, &SettingsDialog::setButtonBoxEnabledButtons);
   connect(ui->btnCheckUpdates, &QPushButton::clicked, this, &SettingsDialog::checkForUpdates);
   connect(ui->cbGuiDebug, &QCheckBox::toggled, this, &SettingsDialog::setButtonBoxEnabledButtons);
-  connect(ui->cbShowVersion, &QCheckBox::toggled, this, &SettingsDialog::setButtonBoxEnabledButtons);
+  // a look is judged by seeing it, so this one applies straight away
+  connect(ui->comboTheme, &QComboBox::activated, this, [this] {
+    Settings::setValue(Settings::Gui::Theme, ui->comboTheme->currentData());
+    setButtonBoxEnabledButtons();
+  });
   connect(ui->cbStartOnLogin, &QCheckBox::toggled, this, &SettingsDialog::setButtonBoxEnabledButtons);
   connect(ui->cbRequireClientCert, &QCheckBox::toggled, this, &SettingsDialog::setButtonBoxEnabledButtons);
   connect(ui->groupLogToFile, &QGroupBox::toggled, this, &SettingsDialog::setButtonBoxEnabledButtons);
@@ -245,6 +261,19 @@ void SettingsDialog::updateText()
   if (ui->comboLanguage->count() > 0)
     ui->comboLanguage->setItemText(0, systemLanguageText());
 
+  const QList<std::pair<theme::Mode, QString>> themes = {
+      {theme::Mode::System, systemLanguageText()},
+      {theme::Mode::Light, tr("Light")},
+      {theme::Mode::Dark, tr("Dark")}
+  };
+  for (const auto &[mode, text] : themes) {
+    const auto value = theme::modeToString(mode);
+    if (const auto index = ui->comboTheme->findData(value); index == -1)
+      ui->comboTheme->addItem(text, value);
+    else
+      ui->comboTheme->setItemText(index, text);
+  }
+
   using updates::Mode;
   const QList<std::tuple<Mode, QString, QString>> updateModes = {
       {Mode::Ask, tr("Ask me"), tr("Ask when there's a new version")},
@@ -312,7 +341,6 @@ void SettingsDialog::accept()
   Settings::setValue(Settings::Security::CheckPeers, ui->cbRequireClientCert->isChecked());
   Settings::setValue(Settings::Core::Language, selectedLanguage());
   Settings::setValue(Settings::Log::GuiDebug, ui->cbGuiDebug->isChecked());
-  Settings::setValue(Settings::Gui::ShowVersionInTitle, ui->cbShowVersion->isChecked());
   if (loginStartup::isSupported()) {
     Settings::setValue(Settings::Gui::StartOnLogin, ui->cbStartOnLogin->isChecked());
     loginStartup::apply(ui->cbStartOnLogin->isChecked());
@@ -345,7 +373,9 @@ void SettingsDialog::loadFromConfig()
   ui->comboUpdates->setCurrentIndex(ui->comboUpdates->findData(updateModeSetting(Settings::value)));
   ui->cbUpdateTestBuilds->setChecked(Settings::value(Settings::Gui::UpdateTestBuilds).toBool());
   ui->cbGuiDebug->setChecked(Settings::value(Settings::Log::GuiDebug).toBool());
-  ui->cbShowVersion->setChecked(Settings::value(Settings::Gui::ShowVersionInTitle).toBool());
+  ui->comboTheme->setCurrentIndex(
+      ui->comboTheme->findData(theme::modeToString(theme::modeFromString(Settings::value(Settings::Gui::Theme).toString())))
+  );
   ui->cbStartOnLogin->setChecked(Settings::value(Settings::Gui::StartOnLogin).toBool());
   ui->cbStartOnLogin->setVisible(loginStartup::isSupported());
   ui->cbRunEnterCommand->setChecked(Settings::value(Settings::Core::EnableEnterCommand).toBool());
@@ -455,7 +485,7 @@ void SettingsDialog::updateControls()
   ui->comboLogLevel->setEnabled(writable);
   ui->groupLogToFile->setEnabled(writable);
   ui->comboLanguage->setEnabled(writable);
-  ui->cbShowVersion->setEnabled(writable);
+  ui->comboTheme->setEnabled(writable);
   ui->cbStartOnLogin->setEnabled(writable);
   ui->cbGuiDebug->setEnabled(writable);
   ui->rbIconColorful->setEnabled(writable);
@@ -508,7 +538,7 @@ bool SettingsDialog::isModified() const
 
   bool modified =
       (ui->sbPort->value() != Settings::value(Settings::Core::Port).toInt()) ||
-      (ui->comboLogLevel->currentData() != Settings::logLevelText()) ||
+      (ui->comboLogLevel->currentData().toString().compare(Settings::logLevelText(), Qt::CaseInsensitive) != 0) ||
       (ui->groupLogToFile->isChecked() != Settings::value(Settings::Log::ToFile).toBool()) ||
       (ui->lineLogFilename->text() != Settings::value(Settings::Log::File).toString()) ||
       (ui->rbAutoHide->isChecked() != Settings::value(Settings::Gui::Autohide).toBool()) ||
@@ -518,7 +548,6 @@ bool SettingsDialog::isModified() const
       (ui->comboUpdates->currentData() != updateModeSetting(Settings::value)) ||
       (ui->cbUpdateTestBuilds->isChecked() != Settings::value(Settings::Gui::UpdateTestBuilds).toBool()) ||
       (ui->cbGuiDebug->isChecked() != Settings::value(Settings::Log::GuiDebug).toBool()) ||
-      (ui->cbShowVersion->isChecked() != Settings::value(Settings::Gui::ShowVersionInTitle).toBool()) ||
       (ui->cbStartOnLogin->isChecked() != Settings::value(Settings::Gui::StartOnLogin).toBool()) ||
       (ui->rbIconMono->isChecked() != Settings::value(Settings::Gui::SymbolicTrayIcon).toBool()) ||
       (ui->groupService->isChecked() != (processMode == Settings::ProcessMode::Service)) ||
@@ -543,8 +572,14 @@ bool SettingsDialog::isDefault() const
   const auto logLevelIndex =
       static_cast<int>(LogLevel::fromOption(Settings::defaultValue(Settings::Log::Level).toString()));
 
-  return (
+  const bool network =
       (ui->sbPort->value() == Settings::defaultValue(Settings::Core::Port).toInt()) &&
+      (ui->comboInterface->currentIndex() == 0) &&
+      (ui->lineTlsCertPath->text() == Settings::defaultValue(Settings::Security::Certificate).toString()) &&
+      (ui->comboTlsKeyLength->currentText() == Settings::defaultValue(Settings::Security::KeySize).toString()) &&
+      (ui->groupSecurity->isChecked() == Settings::defaultValue(Settings::Security::TlsEnabled).toBool()) &&
+      (ui->cbRequireClientCert->isChecked() == Settings::defaultValue(Settings::Security::CheckPeers).toBool());
+  const bool others =
       (ui->comboLogLevel->currentIndex() == logLevelIndex) &&
       (ui->groupLogToFile->isChecked() == Settings::defaultValue(Settings::Log::ToFile).toBool()) &&
       (ui->lineLogFilename->text() == Settings::defaultValue(Settings::Log::File).toString()) &&
@@ -555,66 +590,70 @@ bool SettingsDialog::isDefault() const
       (ui->comboUpdates->currentData() == updateModeSetting(Settings::defaultValue)) &&
       (ui->cbUpdateTestBuilds->isChecked() == Settings::defaultValue(Settings::Gui::UpdateTestBuilds).toBool()) &&
       (ui->cbGuiDebug->isChecked() == Settings::defaultValue(Settings::Log::GuiDebug).toBool()) &&
-      (ui->cbShowVersion->isChecked() == Settings::defaultValue(Settings::Gui::ShowVersionInTitle).toBool()) &&
+      (ui->comboTheme->currentData() == Settings::defaultValue(Settings::Gui::Theme)) &&
       (ui->cbStartOnLogin->isChecked() == Settings::defaultValue(Settings::Gui::StartOnLogin).toBool()) &&
       (ui->rbIconMono->isChecked() == Settings::defaultValue(Settings::Gui::SymbolicTrayIcon).toBool()) &&
       (ui->groupService->isChecked() == (processMode == Settings::ProcessMode::Service)) &&
-      (ui->comboInterface->currentIndex() == 0) &&
-      (ui->lineTlsCertPath->text() == Settings::defaultValue(Settings::Security::Certificate).toString()) &&
-      (ui->comboTlsKeyLength->currentText() == Settings::defaultValue(Settings::Security::KeySize).toString()) &&
-      (ui->groupSecurity->isChecked() == Settings::defaultValue(Settings::Security::TlsEnabled).toBool()) &&
-      (ui->cbRequireClientCert->isChecked() == Settings::defaultValue(Settings::Security::CheckPeers).toBool()) &&
       (ui->lineCommandEnter->text() == Settings::defaultValue(Settings::Core::ComputerEnterCommand).toString()) &&
       (ui->lineCommandExit->text() == Settings::defaultValue(Settings::Core::ComputerExitCommand).toString()) &&
       (ui->cbRunEnterCommand->isChecked() == Settings::defaultValue(Settings::Core::EnableEnterCommand).toBool()) &&
       (ui->cbRunExitCommand->isChecked() == Settings::defaultValue(Settings::Core::EnableExitCommand).toBool()) &&
-      (ui->comboLanguage->currentIndex() == 0)
-  );
+      (ui->comboLanguage->currentIndex() == 0);
+  return (!m_showsNetwork || network) && (!m_showsOthers || others);
 }
 
 void SettingsDialog::resetToDefault()
 {
-  ui->comboLanguage->setCurrentIndex(0);
-  ui->sbPort->setValue(Settings::defaultValue(Settings::Core::Port).toInt());
-  ui->comboLogLevel->setCurrentIndex(
-      static_cast<int>(LogLevel::fromOption(Settings::defaultValue(Settings::Log::Level).toString()))
-  );
-  ui->groupLogToFile->setChecked(Settings::defaultValue(Settings::Log::ToFile).toBool());
-  ui->lineLogFilename->setText(Settings::defaultValue(Settings::Log::File).toString());
-  ui->cbPreventSleep->setChecked(Settings::defaultValue(Settings::Core::PreventSleep).toBool());
-  ui->cbElevateDaemon->setChecked(Settings::defaultValue(Settings::Daemon::Elevate).toBool());
-  ui->comboUpdates->setCurrentIndex(ui->comboUpdates->findData(updateModeSetting(Settings::defaultValue)));
-  ui->cbUpdateTestBuilds->setChecked(Settings::defaultValue(Settings::Gui::UpdateTestBuilds).toBool());
-  ui->cbGuiDebug->setChecked(Settings::defaultValue(Settings::Log::GuiDebug).toBool());
-  ui->cbShowVersion->setChecked(Settings::defaultValue(Settings::Gui::ShowVersionInTitle).toBool());
-  ui->cbStartOnLogin->setChecked(Settings::defaultValue(Settings::Gui::StartOnLogin).toBool());
-  ui->cbRunEnterCommand->setChecked(Settings::defaultValue(Settings::Core::EnableEnterCommand).toBool());
-  ui->cbRunExitCommand->setChecked(Settings::defaultValue(Settings::Core::EnableExitCommand).toBool());
-  ui->lineCommandEnter->setText(Settings::defaultValue(Settings::Core::ComputerEnterCommand).toString());
-  ui->lineCommandExit->setText(Settings::defaultValue(Settings::Core::ComputerExitCommand).toString());
+  if (m_showsNetwork) {
+    ui->sbPort->setValue(Settings::defaultValue(Settings::Core::Port).toInt());
+    ui->comboInterface->setCurrentIndex(0);
+    ui->groupSecurity->setChecked(Settings::defaultValue(Settings::Security::TlsEnabled).toBool());
+    ui->cbRequireClientCert->setChecked(Settings::defaultValue(Settings::Security::CheckPeers).toBool());
+    ui->comboTlsKeyLength->setCurrentText(Settings::defaultValue(Settings::Security::KeySize).toString());
+    ui->lineTlsCertPath->setText(Settings::defaultValue(Settings::Security::Certificate).toString());
+  }
 
-  const auto autoHide = Settings::defaultValue(Settings::Gui::Autohide).toBool();
-  ui->rbCloseToTray->setChecked(autoHide);
-  ui->rbExitOnClose->setChecked(!autoHide);
+  if (m_showsOthers) {
+    ui->comboLanguage->setCurrentIndex(0);
+    ui->comboLogLevel->setCurrentIndex(
+        static_cast<int>(LogLevel::fromOption(Settings::defaultValue(Settings::Log::Level).toString()))
+    );
+    ui->groupLogToFile->setChecked(Settings::defaultValue(Settings::Log::ToFile).toBool());
+    ui->lineLogFilename->setText(Settings::defaultValue(Settings::Log::File).toString());
+    ui->cbPreventSleep->setChecked(Settings::defaultValue(Settings::Core::PreventSleep).toBool());
+    ui->cbElevateDaemon->setChecked(Settings::defaultValue(Settings::Daemon::Elevate).toBool());
+    ui->comboUpdates->setCurrentIndex(ui->comboUpdates->findData(updateModeSetting(Settings::defaultValue)));
+    ui->cbUpdateTestBuilds->setChecked(Settings::defaultValue(Settings::Gui::UpdateTestBuilds).toBool());
+    ui->cbGuiDebug->setChecked(Settings::defaultValue(Settings::Log::GuiDebug).toBool());
+    Settings::setValue(Settings::Gui::Theme, Settings::defaultValue(Settings::Gui::Theme));
+    ui->comboTheme->setCurrentIndex(ui->comboTheme->findData(Settings::defaultValue(Settings::Gui::Theme)));
+    ui->cbStartOnLogin->setChecked(Settings::defaultValue(Settings::Gui::StartOnLogin).toBool());
+    ui->cbRunEnterCommand->setChecked(Settings::defaultValue(Settings::Core::EnableEnterCommand).toBool());
+    ui->cbRunExitCommand->setChecked(Settings::defaultValue(Settings::Core::EnableExitCommand).toBool());
+    ui->lineCommandEnter->setText(Settings::defaultValue(Settings::Core::ComputerEnterCommand).toString());
+    ui->lineCommandExit->setText(Settings::defaultValue(Settings::Core::ComputerExitCommand).toString());
 
-  const auto closeToTray = Settings::defaultValue(Settings::Gui::CloseToTray).toBool();
-  ui->rbCloseToTray->setChecked(closeToTray);
-  ui->rbExitOnClose->setChecked(!closeToTray);
+    const auto autoHide = Settings::defaultValue(Settings::Gui::Autohide).toBool();
+    ui->rbCloseToTray->setChecked(autoHide);
+    ui->rbExitOnClose->setChecked(!autoHide);
 
-  const auto processMode = Settings::defaultValue(Settings::Core::ProcessMode).value<Settings::ProcessMode>();
-  ui->groupService->setChecked(processMode == Settings::ProcessMode::Service);
+    const auto closeToTray = Settings::defaultValue(Settings::Gui::CloseToTray).toBool();
+    ui->rbCloseToTray->setChecked(closeToTray);
+    ui->rbExitOnClose->setChecked(!closeToTray);
 
-  if (!deskflow::platform::isWindows())
-    ui->groupService->setVisible(false);
+    const auto processMode = Settings::defaultValue(Settings::Core::ProcessMode).value<Settings::ProcessMode>();
+    ui->groupService->setChecked(processMode == Settings::ProcessMode::Service);
 
-  if (Settings::defaultValue(Settings::Gui::SymbolicTrayIcon).toBool())
-    ui->rbIconMono->setChecked(true);
-  else
-    ui->rbIconColorful->setChecked(true);
+    if (!deskflow::platform::isWindows())
+      ui->groupService->setVisible(false);
 
-  ui->lblDebugWarning->setVisible(false);
+    if (Settings::defaultValue(Settings::Gui::SymbolicTrayIcon).toBool())
+      ui->rbIconMono->setChecked(true);
+    else
+      ui->rbIconColorful->setChecked(true);
 
-  ui->comboInterface->setCurrentIndex(0);
+    ui->lblDebugWarning->setVisible(false);
+  }
 
   qDebug() << "reset to default values";
   updateControls();

@@ -14,7 +14,7 @@ private Q_SLOTS:
   void initTestCase();
   void legacyGridBecomesTouchingLayout();
   void writesLayoutSection();
-  void dialogShowsEveryComputer();
+  void pageShowsEveryComputer();
   void dragMovesComputer();
   void dragOntoAnotherSpringsBack();
   void reportedMonitorsGrowAwayFromServer();

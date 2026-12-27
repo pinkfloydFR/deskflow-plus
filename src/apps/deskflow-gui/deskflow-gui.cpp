@@ -17,7 +17,7 @@
 #include "gui/LoginStartup.h"
 #include "gui/MainWindow.h"
 #include "gui/Messages.h"
-#include "gui/StyleUtils.h"
+#include "gui/Theme.h"
 
 #include <QApplication>
 #include <QCommandLineParser>
@@ -60,7 +60,6 @@ int main(int argc, char *argv[])
 
   QCoreApplication::setApplicationName(kAppName);
   QCoreApplication::setOrganizationName(kAppName);
-  QGuiApplication::setApplicationDisplayName(kDisplayName);
   QCoreApplication::setApplicationVersion(kVersion);
   QCoreApplication::setOrganizationDomain(kOrgDomain); // used in prefix, can't be a url
   QGuiApplication::setDesktopFileName(kRevFqdnName);
@@ -125,11 +124,10 @@ int main(int argc, char *argv[])
   }
 
   if (!deskflow::platform::isMac() && qEnvironmentVariable("XDG_CURRENT_DESKTOP") != QLatin1String("KDE")) {
-    QApplication::setStyle("fusion");
-  }
+    }
 
-  // Sets the fallback icon path and fallback theme
-  updateIconTheme();
+  // the colours, and the icons that go with them
+  theme::install();
 
   qInstallMessageHandler(deskflow::gui::messages::messageHandler);
   qInfo("%s v%s", kAppName, kDisplayVersion);

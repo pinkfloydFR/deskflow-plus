@@ -100,6 +100,12 @@ pour obtenir un dossier complet. Le build modifie les fichiers `translations/*.t
   (curseur qui ressort aussitôt). Le cœur traite désormais les messages envoyés pendant son attente (`UserShell.cpp`).
 - **1.0.11** : entrée « Rechercher des mises à jour » dans le menu Aide et dans le menu de l'icône (`MainWindow.cpp`), qui
   appelle `Updater::checkNow`. Fenêtre masquée, la réponse s'affiche seule (`Updater.cpp`).
+- **1.1.0** : nouvelle interface. Menu latéral (`widgets/Sidebar`), page Écrans avec la carte des
+  écrans, les conseils en cas de panne et le copier-coller (`HomePage`), réglages en pages (`SettingsPage` accueille les
+  dialogues existants, limités à une rubrique par `showOnly`, `showNetworkOnly` et `hideNetwork`), journal en page
+  (`LogPage`). Couleurs, icônes et style dans `Theme.cpp` ; réglage `gui/theme` = `system`, `light` ou `dark`. Le titre
+  donne la version et son état (`MainWindow::updateTitle`). `MainWindow.ui`, `LogDock` et l'onglet Ordinateurs n'existent
+  plus. Prévu ensuite : un journal lisible.
 
 ## Points d'attention
 

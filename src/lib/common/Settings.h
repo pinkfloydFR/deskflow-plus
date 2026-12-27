@@ -85,13 +85,13 @@ public:
     inline static const auto UpdateTestBuilds = QStringLiteral("gui/updateTestBuilds");
     inline static const auto CloseReminder = QStringLiteral("gui/closeReminder");
     inline static const auto CloseToTray = QStringLiteral("gui/closeToTray");
-    inline static const auto LogExpanded = QStringLiteral("gui/logExpanded");
     inline static const auto StartOnLogin = QStringLiteral("gui/startOnLogin");
     inline static const auto SymbolicTrayIcon = QStringLiteral("gui/symbolicTrayIcon");
     inline static const auto WindowGeometry = QStringLiteral("gui/windowGeometry");
     inline static const auto ShownFirstConnectedMessage = QStringLiteral("gui/shownFirstConnectedMessage");
     inline static const auto ShownServerFirstStartMessage = QStringLiteral("gui/shownServerFirstStartMessage");
-    inline static const auto ShowVersionInTitle = QStringLiteral("gui/showVersionInTitle");
+    //! system, light or dark, see gui/Theme.h
+    inline static const auto Theme = QStringLiteral("gui/theme");
     inline static const auto IgnoreMissingKeyboardLayouts = QStringLiteral("gui/ignoreMissingKeyboardLayouts");
   };
   struct Log
@@ -322,12 +322,11 @@ private:
     , Gui::UpdateTestBuilds
     , Gui::CloseReminder
     , Gui::CloseToTray
-    , Gui::LogExpanded
     , Gui::StartOnLogin
     , Gui::SymbolicTrayIcon
     , Gui::ShownFirstConnectedMessage
     , Gui::ShownServerFirstStartMessage
-    , Gui::ShowVersionInTitle
+    , Gui::Theme
     , Gui::IgnoreMissingKeyboardLayouts
     , Security::Certificate
     , Security::CheckPeers
@@ -361,7 +360,6 @@ private:
     , Gui::AutoStartCore
     , Gui::ShownFirstConnectedMessage
     , Gui::ShownServerFirstStartMessage
-    , Gui::ShowVersionInTitle
     , Gui::IgnoreMissingKeyboardLayouts
     , Core::PreventSleep
     , Core::EnableEnterCommand
@@ -389,7 +387,6 @@ private:
       Core::UseHooks
     , Gui::CloseToTray
     , Gui::CloseReminder
-    , Gui::LogExpanded
     , Gui::SymbolicTrayIcon
     , Security::TlsEnabled
     , Security::CheckPeers

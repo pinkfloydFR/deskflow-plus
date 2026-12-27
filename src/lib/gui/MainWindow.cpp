@@ -8,9 +8,10 @@
  */
 
 #include "MainWindow.h"
-#include "ui_MainWindow.h"
 
 #include "Diagnostic.h"
+#include "HomePage.h"
+#include "SettingsPage.h"
 #include "StyleUtils.h"
 
 #include "dialogs/AboutDialog.h"
@@ -29,16 +30,19 @@
 #include "gui/TlsUtility.h"
 #include "gui/core/CoreProcess.h"
 #include "gui/ipc/DaemonIpcClient.h"
-#include "gui/widgets/LogDock.h"
+#include "gui/widgets/LogPage.h"
 #include "net/FingerprintDatabase.h"
 #include "widgets/StatusBar.h"
 
+#include <QApplication>
 #include <QCheckBox>
 #include <QCloseEvent>
 #include <QDesktopServices>
 #include <QDir>
 #include <QFile>
 #include <QFileDialog>
+#include <QHBoxLayout>
+#include <QInputDialog>
 #include <QLocalServer>
 #include <QLocalSocket>
 #include <QMenu>
@@ -46,16 +50,18 @@
 #include <QMessageBox>
 #include <QNetworkAccessManager>
 #include <QNetworkInterface>
+#include <QPointer>
 #include <QPushButton>
 #include <QRegularExpression>
-#include <QRegularExpressionValidator>
 #include <QScreen>
 #include <QSaveFile>
 #include <QScrollBar>
+#include <QStackedWidget>
 #include <QStandardPaths>
 #include <QTextStream>
 #include <QToolTip>
 
+#include <algorithm>
 #include <memory>
 
 #ifdef Q_OS_WIN
@@ -70,17 +76,16 @@
 using namespace deskflow::gui;
 
 MainWindow::MainWindow()
-    : ui{std::make_unique<Ui::MainWindow>()},
-      m_coreProcess(m_serverConfig),
+    : m_coreProcess(m_serverConfig),
       m_trayIcon{new QSystemTrayIcon(this)},
       m_guiDupeChecker{new QLocalServer(this)},
       m_daemonIpcClient{new ipc::DaemonIpcClient(this)},
-      m_logDock{new LogDock(this)},
+      m_sidebar{new Sidebar(this)},
+      m_pages{new QStackedWidget(this)},
+      m_home{new HomePage(m_serverConfig, this)},
+      m_logPage{new LogPage(this)},
       m_statusBar{new StatusBar(this)},
-      m_menuFile{new QMenu(this)},
-      m_menuEdit{new QMenu(this)},
-      m_menuView{new QMenu(this)},
-      m_menuHelp{new QMenu(this)},
+      m_menuTools{new QMenu(this)},
       m_actionAbout{new QAction(this)},
       m_actionMinimize{new QAction(this)},
       m_actionQuit{new QAction(this)},
@@ -93,14 +98,11 @@ MainWindow::MainWindow()
       m_actionStopCore{new QAction(this)},
       m_actionShowHelp{new QAction(this)},
       m_actionSaveLogs{new QAction(this)},
+      m_actionExportConfig{new QAction(this)},
       m_actionCheckUpdates{new QAction(this)},
       m_networkMonitor{new NetworkMonitor(this)}
 {
-  ui->setupUi(this);
-
   setWindowIcon(QIcon::fromTheme(kRevFqdnName));
-
-  addDockWidget(Qt::BottomDockWidgetArea, m_logDock);
 
   // Setup Actions
   m_actionAbout->setMenuRole(QAction::AboutRole);
@@ -146,9 +148,10 @@ MainWindow::MainWindow()
   QLocalServer::removeServer(m_guiSocketName);
   m_guiDupeChecker->listen(m_guiSocketName);
 
-  createMenuBar();
+  createMenus();
   setupControls();
   updateText();
+  updateTitle();
   connectSlots();
   setupTrayIcon();
   updateComputerName();
@@ -194,58 +197,51 @@ MainWindow::~MainWindow()
 
 void MainWindow::restoreWindow()
 {
-  auto windowGeometry = Settings::value(Settings::Gui::WindowGeometry).toRect();
-  const auto totalGeometry = QGuiApplication::primaryScreen()->availableGeometry();
-  if (!windowGeometry.isValid()) {
-    adjustSize();
-    windowGeometry = geometry();
-  } else {
-    setGeometry(windowGeometry);
-  }
-  m_expandedSize = geometry().size();
-
-  if (!totalGeometry.contains(windowGeometry)) {
-    QRect screenGeometry = QGuiApplication::primaryScreen()->geometry();
-    move(screenGeometry.center() - rect().center());
+  auto geometry = Settings::value(Settings::Gui::WindowGeometry).toRect();
+  // smaller than it can be is from before the window had a menu and pages
+  if (!geometry.isValid() || geometry.width() < minimumWidth() || geometry.height() < minimumHeight()) {
+    const auto centre = geometry.center();
+    const bool hadPlace = geometry.isValid();
+    geometry.setSize(QSize(1120, 740));
+    geometry.moveCenter(hadPlace ? centre : QGuiApplication::primaryScreen()->availableGeometry().center());
   }
 
-  if (!Settings::value(Settings::Gui::LogExpanded).toBool())
-    setFixedSize(size());
+  const auto *screen = QGuiApplication::screenAt(geometry.center());
+  const auto available = (screen ? screen : QGuiApplication::primaryScreen())->availableGeometry();
+  if (!available.contains(geometry)) {
+    // the whole window on the screen, with room for its title bar
+    const auto room = available.adjusted(8, 40, -8, -8);
+    geometry.setSize(geometry.size().boundedTo(room.size()));
+    if (!screen)
+      geometry.moveCenter(room.center());
+    geometry.moveLeft(std::clamp(geometry.left(), room.left(), room.right() - geometry.width() + 1));
+    geometry.moveTop(std::clamp(geometry.top(), room.top(), room.bottom() - geometry.height() + 1));
+  }
+  setGeometry(geometry);
 }
 
 void MainWindow::setupControls()
 {
   secureSocket(false);
 
-  ui->btnConfigureServer->setIcon(QIcon::fromTheme(QStringLiteral("configure")));
-  ui->btnConfigureClient->setIcon(QIcon::fromTheme(QStringLiteral("configure")));
-
   if (Settings::value(Settings::Core::LastVersion).toString() != kVersion) {
     Settings::setValue(Settings::Core::LastVersion, kVersion);
   }
 
-  if (!Settings::value(Settings::Gui::LogExpanded).toBool()) {
-    m_logDock->hide();
-  }
+  m_pages->addWidget(m_home);
+  m_pages->addWidget(m_logPage);
+  m_sidebar->setToolsMenu(m_menuTools);
 
-  ui->serverOptions->setVisible(false);
-  ui->clientOptions->setVisible(false);
+  auto *central = new QWidget(this);
+  auto *layout = new QHBoxLayout(central);
+  layout->setContentsMargins(0, 0, 0, 0);
+  layout->setSpacing(0);
+  layout->addWidget(m_sidebar);
+  layout->addWidget(m_pages, 1);
+  setCentralWidget(central);
+  setMinimumSize(940, 600);
 
-  const auto coreMode = Settings::value(Settings::Core::CoreMode).value<Settings::CoreMode>();
-  ui->rbModeClient->setChecked(coreMode == Settings::CoreMode::Client);
-  ui->rbModeServer->setChecked(coreMode == Settings::CoreMode::Server);
-
-  ui->lineEditName->setValidator(new QRegularExpressionValidator(m_nameRegEx, this));
-  ui->lineEditName->setVisible(false);
-  ui->lineEditName->installEventFilter(this);
-
-  if (deskflow::platform::isMac()) {
-    ui->rbModeServer->setAttribute(Qt::WA_MacShowFocusRect, false);
-    ui->rbModeClient->setAttribute(Qt::WA_MacShowFocusRect, false);
-    ui->btnSaveServerConfig->setFixedWidth(ui->btnSaveServerConfig->height());
-  } else {
-    ui->btnSaveServerConfig->setIconSize(QSize(22, 22));
-  }
+  m_statusBar->setSizeGripEnabled(false);
   setStatusBar(m_statusBar);
 }
 
@@ -298,7 +294,8 @@ void MainWindow::connectSlots()
   connect(m_actionQuit, &QAction::triggered, this, quit);
   connect(m_actionTrayQuit, &QAction::triggered, this, quit);
   connect(m_actionRestore, &QAction::triggered, this, &MainWindow::showAndActivate);
-  connect(m_actionSettings, &QAction::triggered, this, &MainWindow::openSettings);
+  connect(m_actionSettings, &QAction::triggered, this, [this] { openPage(Sidebar::Page::Application); });
+  connect(m_actionExportConfig, &QAction::triggered, this, &MainWindow::saveServerConfig);
   connect(m_actionStartCore, &QAction::triggered, this, &MainWindow::startCore);
   connect(m_actionRestartCore, &QAction::triggered, this, &MainWindow::resetCore);
   connect(m_actionStopCore, &QAction::triggered, this, &MainWindow::stopCore);
@@ -323,48 +320,53 @@ void MainWindow::connectSlots()
     m_statusBar->setSlowConnections(m_slowConnections);
   });
   connect(&m_coreProcess, &CoreProcess::computerShape, this, [this](const QString &name, const QList<QRect> &monitors) {
-    // remember the client's real arrangement so the layout shows it, even once it has disconnected
-    m_reportedShapes.insert(name, monitors);
+    // the client's real arrangement is kept, so the layout shows it even once it has disconnected
     if (m_serverConfig.updateComputerMonitors(name, monitors)) {
       m_serverConfig.commit();
+      m_home->reload();
       // the layout may now link differently, so the running server picks it up straight away
       m_coreProcess.reloadServerConfig();
     }
   });
 
-  if (Settings::value(Settings::Gui::AutoStartCore).toBool()) {
-    connect(ui->btnToggleCore, &QPushButton::clicked, m_actionStopCore, &QAction::trigger, Qt::UniqueConnection);
-  } else {
-    connect(ui->btnToggleCore, &QPushButton::clicked, m_actionStartCore, &QAction::trigger, Qt::UniqueConnection);
-  }
+  connect(m_sidebar, &Sidebar::pageRequested, this, &MainWindow::openPage);
+  connect(m_sidebar, &Sidebar::sharingToggled, this, [this](bool on) { on ? startCore() : stopCore(); });
 
-  connect(ui->btnRestartCore, &QPushButton::clicked, this, &MainWindow::resetCore);
-
-  connect(ui->lineHostname, &QLineEdit::returnPressed, ui->btnRestartCore, &QPushButton::click);
-  connect(ui->lineHostname, &QLineEdit::textChanged, this, &MainWindow::remoteHostChanged);
-  connect(ui->btnFindServers, &QToolButton::clicked, this, &MainWindow::findServers);
-
-  connect(ui->btnSaveServerConfig, &QPushButton::clicked, this, &MainWindow::saveServerConfig);
-  connect(ui->btnConfigureServer, &QPushButton::clicked, this, [this] { showConfigureServer(""); });
-  connect(ui->btnConfigureClient, &QPushButton::clicked, this, [this] { showConfigureClient(); });
-  connect(ui->lblComputerName, &QLabel::linkActivated, this, &MainWindow::openSettings);
-
-  connect(ui->rbModeServer, &QRadioButton::toggled, this, &MainWindow::coreModeToggled);
-  connect(ui->rbModeClient, &QRadioButton::toggled, this, &MainWindow::coreModeToggled);
-
-  connect(m_logDock->toggleViewAction(), &QAction::toggled, this, &MainWindow::toggleLogVisible);
+  connect(m_home, &HomePage::modeChosen, this, &MainWindow::setCoreMode);
+  connect(m_home, &HomePage::startRequested, this, &MainWindow::startCore);
+  connect(m_home, &HomePage::restartRequested, this, &MainWindow::resetCore);
+  connect(m_home, &HomePage::logRequested, this, [this] { openPage(Sidebar::Page::Log); });
+  connect(m_home, &HomePage::renameRequested, this, &MainWindow::renameComputer);
+  connect(m_home, &HomePage::findRequested, this, &MainWindow::findServers);
+  connect(m_home, &HomePage::remoteHostChanged, this, &MainWindow::remoteHostChanged);
+  connect(m_home, &HomePage::computerMoved, this, [this] {
+    m_serverConfig.commit();
+    // the running server follows along without its clients noticing
+    m_coreProcess.reloadServerConfig();
+  });
+  connect(m_home, &HomePage::configChanged, this, [this] {
+    m_serverConfig.commitAndTidy();
+    if (m_coreProcess.isStarted())
+      m_coreProcess.restart();
+  });
+  connect(m_logPage, &LogPage::saveRequested, this, &MainWindow::saveLogs);
 
   connect(m_statusBar, &StatusBar::requestShowMyFingerprints, this, &MainWindow::showMyFingerprint);
   connect(m_statusBar, &StatusBar::requestUpdateVersion, this, [this] { m_updater.offerUpdate(this); });
   connect(&m_updater, &Updater::updateFound, m_statusBar, &StatusBar::updateFound);
+  connect(&m_updater, &Updater::updateFound, this, [this](const QString &version) {
+    m_newVersion = version;
+    updateTitle();
+  });
+  connect(&m_updater, &Updater::upToDate, this, [this] {
+    m_upToDate = true;
+    m_newVersion.clear();
+    updateTitle();
+  });
   // quits as it would from the menu, rather than going to the tray and making setup wait
   connect(&m_updater, &Updater::installerStarted, this, &MainWindow::close, Qt::QueuedConnection);
 
   connect(m_guiDupeChecker, &QLocalServer::newConnection, this, &MainWindow::showAndActivate);
-
-  connect(ui->btnEditName, &QPushButton::clicked, this, &MainWindow::showHostNameEditor);
-
-  connect(ui->lineEditName, &QLineEdit::editingFinished, this, &MainWindow::setHostName);
 
   connect(m_networkMonitor, &NetworkMonitor::ipAddressesChanged, this, &MainWindow::updateIpLabel);
 
@@ -389,35 +391,144 @@ void MainWindow::connectSlots()
   QTimer::singleShot(10000, this, &MainWindow::refreshLocalMonitors);
 }
 
-void MainWindow::toggleLogVisible(bool visible)
+void MainWindow::openPage(Sidebar::Page page)
 {
-  // When the main window is hidden e.g. close to tray / minimized), this also triggers the log visibility toggle,
-  // but we don't want to hide the log in this case since we would need to un-hide it when the window is shown again.
-  if (!isVisible() || isMinimized()) {
-    qDebug() << "not toggling log, window not visible";
+  if (m_settingsPage && !m_settingsPage->canLeave())
     return;
+  closeSettingsPage();
+
+  m_sidebar->setCurrent(page);
+  switch (page) {
+  case Sidebar::Page::Screens:
+    m_home->reload();
+    m_pages->setCurrentWidget(m_home);
+    break;
+  case Sidebar::Page::Log:
+    m_pages->setCurrentWidget(m_logPage);
+    break;
+  default:
+    m_settingsPage = makeSettingsPage(page);
+    m_pages->addWidget(m_settingsPage);
+    m_pages->setCurrentWidget(m_settingsPage);
+    break;
+  }
+}
+
+SettingsPage *MainWindow::makeSettingsPage(Sidebar::Page page)
+{
+  using Section = ServerConfigDialog::Section;
+  const bool isServer = m_coreProcess.mode() == CoreMode::Server;
+
+  QString title;
+  QString note;
+  switch (page) {
+  case Sidebar::Page::Clipboard:
+    title = tr("Copy and paste");
+    note = tr("What's copied on one computer can be pasted on the others.");
+    break;
+  case Sidebar::Page::Hotkeys:
+    title = tr("Hotkeys");
+    note = tr("Keys that switch computers or press other keys, whichever computer is in use.");
+    break;
+  case Sidebar::Page::Input:
+    title = tr("Mouse and keyboard");
+    note = isServer ? tr("How the mouse goes from one computer to another.")
+                    : tr("How this computer follows the server's mouse and keyboard.");
+    break;
+  case Sidebar::Page::Network:
+    title = tr("Network and security");
+    note = tr("How the computers find each other, and how what's sent between them is protected.");
+    break;
+  default:
+    title = tr("Application");
+    note = tr("How %1 looks, starts and updates on this computer.").arg(kDisplayName);
+    break;
   }
 
-  setFixedSize(16777215, 16777215);
-  Settings::setValue(Settings::Gui::LogExpanded, visible);
-  if (visible) {
-    if (m_logDock->isFloating()) {
-      adjustSize();
-      setFixedSize(size());
-    } else {
-      QTimer::singleShot(15, this, [&] { resize(m_expandedSize); });
-    }
-  } else {
-    if (!m_logDock->isFloating()) {
-      m_expandedSize = geometry().size();
-    }
-    m_logDock->hide();
-    if (!m_logDock->isFloating()) {
-      adjustSize();
-    }
-    setFixedSize(size());
+  auto *settingsPage = new SettingsPage(title, note, m_pages);
+  const auto addServerSection = [this, settingsPage](Section section) {
+    auto *dialog = new ServerConfigDialog(settingsPage, m_serverConfig);
+    dialog->showOnly(section);
+    settingsPage->addDialog(dialog);
+  };
+  const auto makeSettings = [this, settingsPage] {
+    auto *dialog = new SettingsDialog(settingsPage, m_serverConfig);
+    connect(dialog, &SettingsDialog::requestRemoveAllSettings, this, &MainWindow::clearSettings);
+    connect(dialog, &SettingsDialog::requestUpdateCheck, this, [this] { m_updater.checkNow(this); });
+    connect(&m_updater, &Updater::checkFinished, dialog, &SettingsDialog::updateCheckFinished);
+    return dialog;
+  };
+
+  switch (page) {
+  case Sidebar::Page::Clipboard:
+    addServerSection(Section::Clipboard);
+    break;
+  case Sidebar::Page::Hotkeys:
+    addServerSection(Section::Hotkeys);
+    break;
+  case Sidebar::Page::Input:
+    if (isServer)
+      addServerSection(Section::Switching);
+    else
+      settingsPage->addDialog(new ClientConfigDialog(settingsPage));
+    break;
+  case Sidebar::Page::Network: {
+    auto *dialog = makeSettings();
+    dialog->showNetworkOnly();
+    settingsPage->addDialog(dialog);
+    if (isServer)
+      addServerSection(Section::Network);
+    break;
   }
-  Settings::setValue(Settings::Gui::WindowGeometry, geometry());
+  default: {
+    auto *dialog = makeSettings();
+    dialog->hideNetwork();
+    settingsPage->addDialog(dialog);
+    break;
+  }
+  }
+
+  connect(settingsPage, &SettingsPage::saved, this, &MainWindow::settingsPageSaved);
+  return settingsPage;
+}
+
+void MainWindow::closeSettingsPage()
+{
+  if (!m_settingsPage)
+    return;
+  m_pages->removeWidget(m_settingsPage);
+  m_settingsPage->hide();
+  m_settingsPage->deleteLater();
+  m_settingsPage = nullptr;
+}
+
+void MainWindow::settingsPageSaved()
+{
+  Settings::save();
+  applyConfig();
+  if (m_coreProcess.isStarted())
+    m_coreProcess.restart();
+
+  // saving closes the dialogs in the page, so it's made anew, unless it was saved to go to another page
+  QTimer::singleShot(0, this, [this, page = QPointer(m_settingsPage)] {
+    if (page && page == m_settingsPage)
+      openPage(m_sidebar->current());
+  });
+}
+
+void MainWindow::updateTitle()
+{
+  auto version = QString::fromLatin1(kVersion);
+  // the fourth number counts the commits since the release, of which there are none in a release
+  if (version.count(QLatin1Char('.')) == 3 && version.endsWith(QStringLiteral(".0")))
+    version.chop(2);
+
+  auto title = QStringLiteral("%1 %2").arg(kDisplayName, version);
+  if (!m_newVersion.isEmpty())
+    title = tr("%1 (%2 available)").arg(title, m_newVersion);
+  else if (m_upToDate)
+    title = tr("%1 (up to date)").arg(title);
+  setWindowTitle(title);
 }
 
 void MainWindow::settingsChanged(const QString &key)
@@ -630,7 +741,6 @@ void MainWindow::clearSettings()
   disconnect(&m_updater, nullptr, this, nullptr);
   disconnect(m_guiDupeChecker, nullptr, this, nullptr);
   disconnect(m_trayIcon, nullptr, this, nullptr);
-  disconnect(m_logDock->toggleViewAction(), nullptr, this, nullptr);
 
   m_coreProcess.stop();
   m_coreProcess.clearSettings();
@@ -660,21 +770,21 @@ void MainWindow::openAboutDialog()
 void MainWindow::findServers()
 {
   using deskflow::discovery::Server;
-  ui->btnFindServers->setEnabled(false);
-  ui->btnFindServers->setText(tr("Looking..."));
+  m_home->findButton()->setEnabled(false);
+  m_home->findButton()->setText(tr("Looking..."));
 
   const auto port = static_cast<quint16>(Settings::value(Settings::Core::Port).toInt());
   auto *finder = new deskflow::discovery::Finder(this);
   connect(finder, &deskflow::discovery::Finder::finished, this, [this, finder, port](const QList<Server> &servers) {
     finder->deleteLater();
-    ui->btnFindServers->setEnabled(true);
-    ui->btnFindServers->setText(tr("Find..."));
+    m_home->findButton()->setEnabled(true);
+    m_home->findButton()->setText(tr("Find..."));
 
-    const auto below = ui->btnFindServers->mapToGlobal(QPoint(0, ui->btnFindServers->height()));
+    const auto below = m_home->findButton()->mapToGlobal(QPoint(0, m_home->findButton()->height()));
     if (servers.isEmpty()) {
       QToolTip::showText(
           below, tr("No %1 servers answered on this network. Check that the server is running.").arg(kDisplayName),
-          ui->btnFindServers
+          m_home->findButton()
       );
       return;
     }
@@ -686,7 +796,7 @@ void MainWindow::findServers()
       if (server.port != port)
         connectTo = QStringLiteral("%1:%3, %2:%3").arg(server.name, server.address.toString()).arg(server.port);
       const auto *action = menu.addAction(QStringLiteral("%1 (%2)").arg(server.name, server.address.toString()));
-      connect(action, &QAction::triggered, this, [this, connectTo] { ui->lineHostname->setText(connectTo); });
+      connect(action, &QAction::triggered, this, [this, connectTo] { m_home->setRemoteHost(connectTo); });
     }
     menu.exec(below);
   });
@@ -714,11 +824,11 @@ void MainWindow::saveLogs()
       << "Version: " << kVersion << " (" << kVersionGitSha << "), based on Deskflow " << kUpstreamVersion << "\n"
       << "Qt: " << qVersion() << "\n"
       << "System: " << QSysInfo::prettyProductName() << "\n"
-      << "Mode: " << (ui->rbModeServer->isChecked() ? "server" : "client") << "\n"
+      << "Mode: " << (m_coreProcess.mode() == CoreMode::Server ? "server" : "client") << "\n"
       << "Portable: " << (Settings::isPortableMode() ? "yes" : "no") << "\n"
       << "Computer name: " << Settings::value(Settings::Core::ComputerName).toString() << "\n\n";
 
-  out << "== This app's log\n" << m_logDock->text() << "\n\n";
+  out << "== This app's log\n" << m_logPage->text() << "\n\n";
 
   // in the background service's log on Windows, the core's own messages too
   const auto serviceLog = Settings::value(Settings::Daemon::LogFile).toString();
@@ -754,25 +864,6 @@ void MainWindow::saveLogs()
     QDesktopServices::openUrl(QUrl::fromLocalFile(QFileInfo(path).absolutePath()));
 }
 
-void MainWindow::openSettings()
-{
-  auto dialog = SettingsDialog(this, m_serverConfig);
-
-  connect(&dialog, &SettingsDialog::requestRemoveAllSettings, this, &MainWindow::clearSettings, Qt::UniqueConnection);
-  connect(&dialog, &SettingsDialog::requestUpdateCheck, this, [this, &dialog] { m_updater.checkNow(&dialog); });
-  connect(&m_updater, &Updater::checkFinished, &dialog, &SettingsDialog::updateCheckFinished);
-  if (dialog.exec() == QDialog::Accepted) {
-    Settings::save();
-    disconnect(&dialog, &SettingsDialog::requestRemoveAllSettings, nullptr, nullptr);
-
-    applyConfig();
-
-    if (m_coreProcess.isStarted()) {
-      m_coreProcess.restart();
-    }
-  }
-}
-
 void MainWindow::resetCore()
 {
   m_coreProcess.restart();
@@ -784,21 +875,8 @@ void MainWindow::showMyFingerprint()
   fingerprintDialog.exec();
 }
 
-void MainWindow::coreModeToggled(bool checked)
+void MainWindow::setCoreMode(CoreMode mode)
 {
-  // this method is called when rbClient or rbServer toggles
-  // with both being in the same group one must be turned on if the other is turned off
-  // only react to toggle on to avoid calling everything twice when the user switches modes
-  if (!checked)
-    return;
-
-  Settings::CoreMode mode = Settings::CoreMode::None;
-
-  if (ui->rbModeServer->isChecked())
-    mode = Settings::CoreMode::Server;
-  if (ui->rbModeClient->isChecked())
-    mode = Settings::CoreMode::Client;
-
   qDebug() << QStringLiteral("change mode to: %1").arg(QVariant::fromValue(mode).toString());
 
   if (m_coreProcess.isStarted() && m_coreProcess.mode() != mode)
@@ -806,6 +884,8 @@ void MainWindow::coreModeToggled(bool checked)
   m_coreProcess.setMode(mode);
 
   Settings::setValue(Settings::Core::CoreMode, mode);
+  if (mode == CoreMode::Server && m_serverConfig.ensureServer())
+    m_serverConfig.commit();
   Settings::save();
 
   updateModeControls();
@@ -814,20 +894,13 @@ void MainWindow::coreModeToggled(bool checked)
 void MainWindow::updateModeControls()
 {
   const auto mode = m_coreProcess.mode();
-  const bool isServer = mode == Settings::CoreMode::Server;
-  const bool isClient = mode == Settings::CoreMode::Client;
+  const bool isServer = mode == CoreMode::Server;
 
-  ui->serverOptions->setVisible(isServer);
-  ui->clientOptions->setVisible(isClient);
-  ui->lblNoMode->setVisible(!isServer && !isClient);
+  m_sidebar->setMode(mode);
+  m_home->setMode(mode);
+  m_actionExportConfig->setVisible(isServer);
   toggleCanRunCore(canRunCore());
-
-  ui->lblIpAddresses->setVisible(
-      (isClient && !Settings::value(Settings::Core::Interface).toString().isEmpty()) || isServer
-  );
-
-  if (ui->lblIpAddresses->isVisible())
-    updateNetworkInfo();
+  updateNetworkInfo();
 
   if (isServer) {
     m_networkMonitor->startMonitoring();
@@ -835,43 +908,22 @@ void MainWindow::updateModeControls()
     m_networkMonitor->stopMonitoring();
   }
 
-  if (isServer || isClient)
-    updateModeControlLabels();
+  updateModeControlLabels();
+  updateStatus();
 }
 
 void MainWindow::updateModeControlLabels()
 {
-  const bool isServer = m_coreProcess.mode() == CoreMode::Server;
-  const bool isStarted = m_coreProcess.isStarted();
-
-  QString startText;
-  QString stopText;
-  QIcon startIcon;
-  QIcon stopIcon;
-
-  if (isServer) {
-    startText = tr("Start");
-    stopText = tr("Stop");
-    startIcon = QIcon::fromTheme(QStringLiteral("system-run"));
-    stopIcon = QIcon::fromTheme(QIcon::ThemeIcon::ProcessStop);
+  if (m_coreProcess.mode() == CoreMode::Client) {
+    m_actionStartCore->setText(tr("Connect"));
+    m_actionStartCore->setIcon(QIcon::fromTheme(QStringLiteral("network-connect")));
+    m_actionStopCore->setText(tr("Disconnect"));
+    m_actionStopCore->setIcon(QIcon::fromTheme(QStringLiteral("network-disconnect")));
   } else {
-    startText = tr("Connect");
-    stopText = tr("Disconnect");
-    startIcon = QIcon::fromTheme(QStringLiteral("network-connect"));
-    stopIcon = QIcon::fromTheme(QStringLiteral("network-disconnect"));
-  }
-
-  m_actionStartCore->setText(startText);
-  m_actionStartCore->setIcon(startIcon);
-  m_actionStopCore->setText(stopText);
-  m_actionStopCore->setIcon(stopIcon);
-
-  if (isStarted) {
-    ui->btnToggleCore->setText(stopText);
-    ui->btnToggleCore->setIcon(stopIcon);
-  } else {
-    ui->btnToggleCore->setText(startText);
-    ui->btnToggleCore->setIcon(startIcon);
+    m_actionStartCore->setText(tr("Start"));
+    m_actionStartCore->setIcon(QIcon::fromTheme(QStringLiteral("system-run")));
+    m_actionStopCore->setText(tr("Stop"));
+    m_actionStopCore->setIcon(QIcon::fromTheme(QIcon::ThemeIcon::ProcessStop));
   }
 }
 
@@ -886,26 +938,24 @@ void MainWindow::updateSecurityIcon(bool visible)
 void MainWindow::updateNetworkInfo()
 {
   const auto mode = m_coreProcess.mode();
-  if (mode == CoreMode::None) {
-    return;
-  }
-
+  const auto fixedIp = Settings::value(Settings::Core::Interface).toString();
   if (mode == CoreMode::Server)
     updateIpLabel(NetworkMonitor::validAddresses());
+  else if (mode == CoreMode::Client && !fixedIp.isEmpty())
+    updateIpLabel({fixedIp});
   else
-    updateIpLabel({Settings::value(Settings::Core::Interface).toString()});
+    m_home->setAddress({}, {});
 }
 
-void MainWindow::serverConnectionConfigureClient(const QString &clientName)
+void MainWindow::addNewClient(const QString &clientName)
 {
-  refreshLocalMonitors();
-  m_serverConfigDialogVisible = true;
-  ServerConfigDialog dialog(this, m_serverConfig);
-  if (dialog.addClient(clientName) && dialog.exec() == QDialog::Accepted) {
-    applyReportedShapes();
-    m_coreProcess.restart();
-  }
-  m_serverConfigDialogVisible = false;
+  m_serverConfig.addClient(clientName);
+  // showing it is what finds it a place next to the server
+  m_home->reload();
+  m_home->selectComputer(clientName);
+  m_serverConfig.commit();
+  m_coreProcess.restart();
+  openPage(Sidebar::Page::Screens);
 }
 
 //////////////////////////////////////////////////////////////////////////////
@@ -950,36 +1000,34 @@ void MainWindow::open(bool background)
 #endif
 
   if (Settings::value(Settings::Gui::AutoStartCore).toBool()) {
-    if (ui->rbModeClient->isChecked() && ui->lineHostname->text().isEmpty())
+    if (!canRunCore())
       return;
     startCore();
   }
 }
 
-void MainWindow::createMenuBar()
+void MainWindow::createMenus()
 {
-  m_menuFile->addAction(m_actionStartCore);
-  m_menuFile->addAction(m_actionRestartCore);
-  m_menuFile->addAction(m_actionStopCore);
-  m_menuFile->addSeparator();
-  m_menuFile->addAction(m_actionQuit);
+  m_menuTools->addAction(m_actionShowHelp);
+  m_menuTools->addAction(m_actionCheckUpdates);
+  m_menuTools->addSeparator();
+  m_menuTools->addAction(m_actionExportConfig);
+  m_menuTools->addAction(m_actionSaveLogs);
+#ifdef Q_OS_WIN
+  m_menuTools->addAction(m_actionInstallService);
+#endif
+  m_menuTools->addSeparator();
+  m_menuTools->addAction(m_actionAbout);
+  m_menuTools->addAction(m_actionQuit);
 
-  m_menuEdit->addAction(m_actionSettings);
+  // the ones without a place in the window keep their shortcuts
+  addActions({m_actionStartCore, m_actionRestartCore, m_actionStopCore, m_actionSettings, m_actionShowHelp, m_actionQuit});
 
-  m_menuView->addAction(m_logDock->toggleViewAction());
-
-  m_menuHelp->addAction(m_actionAbout);
-  m_menuHelp->addAction(m_actionShowHelp);
-  m_menuHelp->addAction(m_actionSaveLogs);
-  m_menuHelp->addAction(m_actionCheckUpdates);
-
-  auto menuBar = new QMenuBar(this);
-  menuBar->addMenu(m_menuFile);
-  menuBar->addMenu(m_menuEdit);
-  menuBar->addMenu(m_menuView);
-  menuBar->addMenu(m_menuHelp);
-
-  setMenuBar(menuBar);
+  // where the system puts About, Preferences and Quit from
+  if (deskflow::platform::isMac()) {
+    auto *menu = menuBar()->addMenu(QStringLiteral(" "));
+    menu->addActions({m_actionAbout, m_actionSettings, m_actionQuit});
+  }
 }
 
 void MainWindow::setupTrayIcon()
@@ -1006,14 +1054,8 @@ void MainWindow::setupTrayIcon()
 
 void MainWindow::applyConfig()
 {
-  if (Settings::value(Settings::Gui::ShowVersionInTitle).toBool()) {
-    setWindowTitle(QStringLiteral("%1 - %2").arg(kDisplayName, kDisplayVersion));
-  } else {
-    setWindowTitle(kDisplayName);
-  }
-
   if (const auto host = Settings::value(Settings::Client::RemoteHost).toString(); !host.isEmpty())
-    ui->lineHostname->setText(host);
+    m_home->setRemoteHost(host);
 
   updateFingerprintButton();
   setTrayIcon();
@@ -1023,18 +1065,14 @@ void MainWindow::applyConfig()
     m_serverStartSuggestedIP = ip;
   }
 
-  coreModeToggled(true);
+  setCoreMode(Settings::value(Settings::Core::CoreMode).value<CoreMode>());
 }
 
 void MainWindow::saveSettings() const
 {
-  if (ui->rbModeClient->isChecked()) {
-    Settings::setValue(Settings::Core::CoreMode, Settings::CoreMode::Client);
-  } else if (ui->rbModeServer->isChecked()) {
-    Settings::setValue(Settings::Core::CoreMode, Settings::CoreMode::Server);
-  }
-  if (!ui->lineHostname->text().isEmpty())
-    Settings::setValue(Settings::Client::RemoteHost, ui->lineHostname->text());
+  Settings::setValue(Settings::Core::CoreMode, m_coreProcess.mode());
+  if (const auto host = m_home->remoteHost(); !host.isEmpty())
+    Settings::setValue(Settings::Client::RemoteHost, host);
   Settings::save();
 }
 
@@ -1071,7 +1109,7 @@ void MainWindow::setTrayIcon()
 
 void MainWindow::handleLogLine(const QString &line)
 {
-  m_logDock->appendLine(line);
+  m_logPage->appendLine(line);
 }
 
 void MainWindow::handleUnrecognisedClient(const QString &clientName)
@@ -1081,7 +1119,7 @@ void MainWindow::handleUnrecognisedClient(const QString &clientName)
     return;
   }
 
-  if (m_newClientPromptShowing || m_serverConfigDialogVisible)
+  if (m_newClientPromptShowing)
     return;
 
   if (Settings::value(Settings::Server::ExternalConfig).toBool())
@@ -1095,7 +1133,7 @@ void MainWindow::handleUnrecognisedClient(const QString &clientName)
   showAndActivate();
 
   if (deskflow::gui::messages::showNewClientPrompt(this, clientName)) {
-    serverConnectionConfigureClient(clientName);
+    addNewClient(clientName);
   } else {
     m_ignoredClients.insert(clientName);
   }
@@ -1231,10 +1269,6 @@ void MainWindow::closeEvent(QCloseEvent *event)
   if (closedByUser)
     m_coreProcess.pauseForQuit();
 
-  // any connected dock view acitons will be triggered
-  // disconnect them before accepting the event
-  disconnect(m_logDock->toggleViewAction(), &QAction::toggled, nullptr, nullptr);
-
   event->accept();
   QApplication::quit();
 }
@@ -1253,11 +1287,35 @@ void MainWindow::updateStatus()
   const auto connection = m_coreProcess.connectionState();
   const auto process = m_coreProcess.processState();
   const bool isServer = (m_coreProcess.mode() == CoreMode::Server);
-  if (process == Stopped || process == Started) {
+  if (process == Stopped || process == Started)
     updateNetworkInfo();
-    ui->btnEditName->setVisible(process == Stopped);
-  }
+  if (process != Started)
+    m_clients.clear();
   m_statusBar->setStatus(connection, process, isServer);
+  if (isServer && process == Started && !m_clients.isEmpty())
+    m_statusBar->setServerClients(m_clients);
+
+  m_home->setCoreState(process, connection);
+
+  QString text;
+  switch (process) {
+  case Starting:
+    text = tr("Starting...");
+    break;
+  case Started:
+    text = tr("On");
+    break;
+  case Stopping:
+    text = tr("Stopping...");
+    break;
+  case RetryPending:
+    text = tr("Trying again...");
+    break;
+  case Stopped:
+    text = tr("Off");
+    break;
+  }
+  m_sidebar->setSharing(process == Starting || process == Started || process == RetryPending, text);
 }
 
 void MainWindow::coreProcessStateChanged(ProcessState state)
@@ -1280,10 +1338,6 @@ void MainWindow::coreProcessStateChanged(ProcessState state)
   }
 
   if (state == Started || state == Starting || state == RetryPending) {
-    disconnect(ui->btnToggleCore, &QPushButton::clicked, m_actionStartCore, &QAction::trigger);
-    connect(ui->btnToggleCore, &QPushButton::clicked, m_actionStopCore, &QAction::trigger, Qt::UniqueConnection);
-
-    ui->btnRestartCore->setEnabled(true);
     m_actionStartCore->setVisible(false);
     m_actionRestartCore->setVisible(true);
     m_actionStopCore->setEnabled(true);
@@ -1293,10 +1347,6 @@ void MainWindow::coreProcessStateChanged(ProcessState state)
     }
 
   } else {
-    disconnect(ui->btnToggleCore, &QPushButton::clicked, m_actionStopCore, &QAction::trigger);
-    connect(ui->btnToggleCore, &QPushButton::clicked, m_actionStartCore, &QAction::trigger, Qt::UniqueConnection);
-
-    ui->btnRestartCore->setEnabled(false);
     m_actionStartCore->setVisible(true);
     m_actionRestartCore->setVisible(false);
     m_actionStopCore->setEnabled(false);
@@ -1327,6 +1377,9 @@ void MainWindow::updateFingerprintButton()
 
 void MainWindow::hide()
 {
+  // it comes back where it was
+  if (isVisible() && !isMinimized() && !isMaximized())
+    Settings::setValue(Settings::Gui::WindowGeometry, geometry());
 #ifdef Q_OS_MACOS
   macOSNativeHide();
 #else
@@ -1344,36 +1397,15 @@ void MainWindow::changeEvent(QEvent *e)
     setWindowIcon(QIcon::fromTheme(kRevFqdnName));
     setTrayIcon();
   } else if (e->type() == QEvent::LanguageChange) {
-    ui->retranslateUi(this);
-    updateModeControlLabels();
-    updateNetworkInfo();
-    updateStatus();
-    serverClientsChanged({});
     updateText();
+    updateModeControlLabels();
+    updateStatus();
+    updateTitle();
   }
-}
-
-bool MainWindow::eventFilter(QObject *obj, QEvent *event)
-{
-  if (obj != ui->lineEditName || event->type() != QEvent::KeyPress)
-    return false;
-  if (const auto keyEvent = static_cast<QKeyEvent *>(event); keyEvent->key() != Qt::Key_Escape)
-    return false;
-  ui->lineEditName->hide();
-  ui->lblComputerName->show();
-  ui->btnEditName->show();
-  ui->lineEditName->setText(Settings::value(Settings::Core::ComputerName).toString());
-  toggleCanRunCore(canRunCore());
-  return true;
 }
 
 void MainWindow::updateText()
 {
-  m_menuFile->setTitle(tr("&File"));
-  m_menuEdit->setTitle(tr("&Edit"));
-  m_menuView->setTitle(tr("&View"));
-  m_menuHelp->setTitle(tr("&Help"));
-
   m_actionMinimize->setText(tr("&Minimize to tray"));
   m_actionQuit->setText(tr("&Quit"));
   m_actionTrayQuit->setText(tr("&Quit"));
@@ -1388,6 +1420,7 @@ void MainWindow::updateText()
 
   m_actionShowHelp->setText(tr("View &Help"));
   m_actionSaveLogs->setText(tr("Save &Logs for a Bug Report..."));
+  m_actionExportConfig->setText(tr("&Export the server configuration..."));
   // the updater's own text, already translated
   m_actionCheckUpdates->setText(Updater::tr("Check for updates"));
 
@@ -1403,22 +1436,7 @@ void MainWindow::updateText()
     m_actionQuit->setShortcut(QKeySequence(tr("Ctrl+Q")));
     m_actionTrayQuit->setShortcut(QKeySequence(tr("Ctrl+Q")));
   }
-}
-
-void MainWindow::showConfigureServer(const QString &message)
-{
-  // show the monitors as they are now
-  refreshLocalMonitors();
-
-  m_serverConfigDialogVisible = true;
-  ServerConfigDialog dialog(this, serverConfig());
-  dialog.message(message);
-  if (dialog.exec() == QDialog::Accepted) {
-    applyReportedShapes();
-    if (m_coreProcess.isStarted())
-      m_coreProcess.restart();
-  }
-  m_serverConfigDialogVisible = false;
+  updateAdminServiceAction();
 }
 
 void MainWindow::showFileTransferStatus(
@@ -1457,36 +1475,15 @@ void MainWindow::showFileTransferStatus(
   }
 }
 
-void MainWindow::applyReportedShapes()
-{
-  // saving the dialog copies back the layout as it was when the dialog opened, which may predate
-  // a client reporting new monitors
-  bool changed = false;
-  for (auto shape = m_reportedShapes.cbegin(); shape != m_reportedShapes.cend(); ++shape)
-    changed |= m_serverConfig.updateComputerMonitors(shape.key(), shape.value());
-  // likewise this computer's own
-  changed |= m_serverConfig.updateLocalMonitors();
-  if (changed)
-    m_serverConfig.commit();
-}
-
 void MainWindow::refreshLocalMonitors()
 {
-  // an open dialog is editing a copy of the layout, saving it re-applies the monitors
-  if (m_serverConfigDialogVisible || !m_serverConfig.updateLocalMonitors())
+  if (!m_serverConfig.updateLocalMonitors())
     return;
 
   m_serverConfig.commit();
+  m_home->reload();
   // the layout may now link differently, so the running server picks it up straight away
   m_coreProcess.reloadServerConfig();
-}
-
-void MainWindow::showConfigureClient()
-{
-  ClientConfigDialog dialog(this);
-  if ((dialog.exec() == QDialog::Accepted) && m_coreProcess.isStarted()) {
-    m_coreProcess.restart();
-  }
 }
 
 void MainWindow::secureSocket(bool secureSocket)
@@ -1497,10 +1494,8 @@ void MainWindow::secureSocket(bool secureSocket)
 
 void MainWindow::updateComputerName()
 {
-  const auto computerName = Settings::value(Settings::Core::ComputerName).toString();
-  ui->lblComputerName->setText(computerName);
-  ui->lineEditName->setText(computerName);
   m_serverConfig.updateServerName();
+  m_home->reload();
 }
 
 void MainWindow::showAndActivate()
@@ -1518,58 +1513,38 @@ void MainWindow::showAndActivate()
     restoreWindow();
 }
 
-void MainWindow::showHostNameEditor()
+void MainWindow::renameComputer()
 {
-  ui->lineEditName->show();
-  ui->lblComputerName->hide();
-  ui->btnEditName->hide();
-  toggleCanRunCore(false);
-  ui->lineEditName->setFocus();
-}
-
-void MainWindow::setHostName()
-{
-  ui->lineEditName->hide();
-  ui->lblComputerName->show();
-  ui->btnEditName->show();
-  toggleCanRunCore(canRunCore());
-
-  QString text = ui->lineEditName->text();
-  const auto computerName = Settings::value(Settings::Core::ComputerName).toString();
-
-  if (text == computerName)
+  const auto oldName = Settings::value(Settings::Core::ComputerName).toString();
+  bool accepted = false;
+  const auto name = QInputDialog::getText(
+                        this, tr("Rename this computer"), tr("Name the other computers know this one by:"),
+                        QLineEdit::Normal, oldName, &accepted
+  )
+                        .trimmed();
+  if (!accepted || name == oldName)
     return;
 
-  const bool isServer = ui->rbModeServer->isChecked();
-  bool existingComputer = false;
-  if (isServer)
-    existingComputer = serverConfig().computerExists(text);
-
-  if (!ui->lineEditName->hasAcceptableInput() || text.isEmpty() || existingComputer) {
-    blockSignals(true);
-    ui->lineEditName->setText(computerName);
-    blockSignals(false);
-
-    const auto title = tr("Invalid Computer Name");
-    QString body;
-    if (existingComputer) {
-      body = tr("Computer name already exists");
-    } else {
-      body =
-          tr("The name you have chosen is invalid.\n\n"
-             "Valid names:\n"
-             "• Use letters and numbers\n"
-             "• May also use _ or -\n"
-             "• Are between 1 and 255 characters");
-    }
-    QMessageBox::information(this, title, body);
+  const bool isServer = m_coreProcess.mode() == CoreMode::Server;
+  const auto title = tr("Invalid Computer Name");
+  if (isServer && m_serverConfig.computerExists(name)) {
+    QMessageBox::information(this, title, tr("Computer name already exists"));
+    return;
+  }
+  if (name.isEmpty() || !m_nameRegEx.match(name).hasMatch()) {
+    QMessageBox::information(
+        this, title,
+        tr("The name you have chosen is invalid.\n\n"
+           "Valid names:\n"
+           "• Use letters and numbers\n"
+           "• May also use _ or -\n"
+           "• Are between 1 and 255 characters")
+    );
     return;
   }
 
-  ui->lblComputerName->setText(ui->lineEditName->text());
-  Settings::setValue(Settings::Core::ComputerName, ui->lineEditName->text());
-  if (isServer)
-    serverConfig().updateServerName();
+  // the server's entry in the layout is renamed along with it
+  Settings::setValue(Settings::Core::ComputerName, name);
   applyConfig();
 }
 
@@ -1595,7 +1570,9 @@ void MainWindow::serverClientsChanged(const QStringList &clients)
 {
   if (m_coreProcess.mode() != CoreMode::Server || !m_coreProcess.isStarted())
     return;
+  m_clients = clients;
   m_statusBar->setServerClients(clients);
+  m_home->setClients(clients);
 }
 
 void MainWindow::daemonIpcClientConnectionFailed()
@@ -1612,8 +1589,9 @@ void MainWindow::daemonIpcClientConnectionFailed()
 void MainWindow::toggleCanRunCore(bool enableButtons)
 {
   const bool isStarted = m_coreProcess.isStarted();
-  ui->btnToggleCore->setEnabled(enableButtons);
-  ui->btnRestartCore->setEnabled(enableButtons && isStarted);
+  m_home->setCanStart(enableButtons);
+  // it can always be switched off
+  m_sidebar->setSharingEnabled(enableButtons || isStarted);
   m_actionStartCore->setEnabled(enableButtons);
   m_actionStopCore->setEnabled(enableButtons && isStarted);
 }
@@ -1621,7 +1599,7 @@ void MainWindow::toggleCanRunCore(bool enableButtons)
 void MainWindow::remoteHostChanged(const QString &newRemoteHost)
 {
   m_coreProcess.setAddress(newRemoteHost);
-  toggleCanRunCore(!newRemoteHost.isEmpty() && ui->rbModeClient->isChecked());
+  toggleCanRunCore(canRunCore());
   if (newRemoteHost.isEmpty()) {
     Settings::setValue(Settings::Client::RemoteHost);
   } else {
@@ -1641,12 +1619,14 @@ void MainWindow::updateIpLabel(const QStringList &addresses)
   const bool fixedIP = !Settings::value(Settings::Core::Interface).toString().isEmpty();
 
   if (!fixedIP && addresses.isEmpty() && !serverStarted || (serverStarted && m_serverStartSuggestedIP.isEmpty())) {
-    ui->lblIpAddresses->setText(colorText.arg(palette().linkVisited().color().name(), tr("No IP Detected")));
-    ui->lblIpAddresses->setToolTip(tr("Unable to detect an IP address. Check your network connection is active."));
+    m_home->setAddress(
+        colorText.arg(palette().linkVisited().color().name(), tr("No IP Detected")),
+        tr("Unable to detect an IP address. Check your network connection is active.")
+    );
     return;
   }
 
-  QString labelText = fixedIP ? tr("Using IP: ") : tr("Suggested IP: ");
+  QString labelText;
   QString toolTipText = tr("<p>If connecting via the hostname fails, try %1</p>");
 
   const bool filterIpList = (serverStarted || fixedIP);
@@ -1672,8 +1652,7 @@ void MainWindow::updateIpLabel(const QStringList &addresses)
     toolTipText = toolTipText.arg(tr("one of the following IPs:<br/>%1").arg(ipList.join("<br/>")));
   }
 
-  ui->lblIpAddresses->setText(labelText);
-  ui->lblIpAddresses->setToolTip(mode == CoreMode::Server ? toolTipText : QString());
+  m_home->setAddress(labelText, mode == CoreMode::Server ? toolTipText : QString());
 }
 
 void MainWindow::updateTimeoutDelay(int newDelay)
@@ -1719,5 +1698,5 @@ bool MainWindow::canRunCore() const
   const auto mode = m_coreProcess.mode();
   const bool isServer = mode == Settings::CoreMode::Server;
   const bool isClient = mode == Settings::CoreMode::Client;
-  return ((isServer || isClient) && (isClient && !ui->lineHostname->text().isEmpty()) || isServer);
+  return ((isServer || isClient) && (isClient && !m_home->remoteHost().isEmpty()) || isServer);
 }

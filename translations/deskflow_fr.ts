@@ -194,7 +194,31 @@ p, li { white-space: pre-wrap; }
     </message>
     <message>
         <source>Drag a new computer here to add it.</source>
-        <translation>Faites glisser un nouvel ordinateur ici pour l’ajouter.</translation>
+        <translation type="vanished">Faites glisser un nouvel ordinateur ici pour l’ajouter.</translation>
+    </message>
+    <message>
+        <source>Connected</source>
+        <translation>Connecté</translation>
+    </message>
+    <message>
+        <source>Waiting...</source>
+        <translation>En attente...</translation>
+    </message>
+    <message>
+        <source>Unreachable</source>
+        <translation>Injoignable</translation>
+    </message>
+    <message>
+        <source>No computers yet</source>
+        <translation>Aucun ordinateur pour le moment</translation>
+    </message>
+    <message>
+        <source>Remove a computer</source>
+        <translation>Retirer un ordinateur</translation>
+    </message>
+    <message>
+        <source>Remove %1 from the layout? Its settings are forgotten too.</source>
+        <translation>Retirer %1 de la disposition&#xa0;? Ses réglages seront aussi oubliés.</translation>
     </message>
 </context>
 <context>
@@ -447,6 +471,277 @@ Voulez-vous vous connecter au serveur ?
     </message>
 </context>
 <context>
+    <name>HomePage</name>
+    <message>
+        <source>Restart</source>
+        <translation>Redémarrer</translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation>Réessayer</translation>
+    </message>
+    <message>
+        <source>View the log</source>
+        <translation>Voir le journal</translation>
+    </message>
+    <message>
+        <source>This computer shares its keyboard and mouse
+They are plugged in here. This is the server.</source>
+        <translation>Cet ordinateur partage son clavier et sa souris
+Ils sont branchés ici. C&apos;est le serveur.</translation>
+    </message>
+    <message>
+        <source>This computer is controlled from another
+It connects to the one with the keyboard and mouse. This is a client.</source>
+        <translation>Cet ordinateur est contrôlé depuis un autre
+Il se connecte à celui qui a le clavier et la souris. C&apos;est un client.</translation>
+    </message>
+    <message>
+        <source>Back</source>
+        <translation>Retour</translation>
+    </message>
+    <message>
+        <source>Screen layout</source>
+        <translation>Disposition des écrans</translation>
+    </message>
+    <message>
+        <source>Add a computer</source>
+        <translation>Ajouter un ordinateur</translation>
+    </message>
+    <message>
+        <source>A server config file is in use, so the layout is the one in that file and not this one. This can be changed under Network and security.</source>
+        <translation>Un fichier de configuration du serveur est utilisé&#xa0;: la disposition est celle de ce fichier, pas celle-ci. Cela se change dans Réseau et sécurité.</translation>
+    </message>
+    <message>
+        <source>Drag a computer to move it. The mouse goes from one screen to another across the edges that touch.</source>
+        <translation>Faites glisser un ordinateur pour le déplacer. La souris passe d&apos;un écran à l&apos;autre par les bords qui se touchent.</translation>
+    </message>
+    <message>
+        <source>Computer to connect to</source>
+        <translation>Ordinateur auquel se connecter</translation>
+    </message>
+    <message>
+        <source>Name or IP address</source>
+        <translation>Nom ou adresse IP</translation>
+    </message>
+    <message>
+        <source>Find...</source>
+        <translation>Rechercher...</translation>
+    </message>
+    <message>
+        <source>The one whose keyboard and mouse you use. Its name and address are shown in %1 there.</source>
+        <translation>Celui dont vous utilisez le clavier et la souris. Son nom et son adresse y sont affichés dans %1.</translation>
+    </message>
+    <message>
+        <source>Screens</source>
+        <translation>Écrans</translation>
+    </message>
+    <message>
+        <source>Address</source>
+        <translation>Adresse</translation>
+    </message>
+    <message>
+        <source>Role</source>
+        <translation>Rôle</translation>
+    </message>
+    <message>
+        <source>Change role</source>
+        <translation>Changer de rôle</translation>
+    </message>
+    <message>
+        <source>Rename this computer</source>
+        <translation>Renommer cet ordinateur</translation>
+    </message>
+    <message>
+        <source>Adjust this computer</source>
+        <translation>Régler cet ordinateur</translation>
+    </message>
+    <message>
+        <source>Remove from the layout</source>
+        <translation>Retirer de la disposition</translation>
+    </message>
+    <message>
+        <source>Copy and paste between computers</source>
+        <translation>Copier-coller entre ordinateurs</translation>
+    </message>
+    <message>
+        <source>Text and images</source>
+        <translation>Texte et images</translation>
+    </message>
+    <message>
+        <source>Files</source>
+        <translation>Fichiers</translation>
+    </message>
+    <message>
+        <source>On %1, check that:</source>
+        <translation>Sur %1, vérifiez que&#xa0;:</translation>
+    </message>
+    <message>
+        <source>it is on and awake</source>
+        <translation>il est allumé et n&apos;est pas en veille</translation>
+    </message>
+    <message>
+        <source>it is on the same network as this computer</source>
+        <translation>il est sur le même réseau que cet ordinateur</translation>
+    </message>
+    <message>
+        <source>%1 is open there, with sharing on</source>
+        <translation>%1 y est ouvert, avec le partage activé</translation>
+    </message>
+    <message>
+        <source>Connect</source>
+        <translation>Se connecter</translation>
+    </message>
+    <message>
+        <source>Start sharing</source>
+        <translation>Activer le partage</translation>
+    </message>
+    <message>
+        <source>How is this computer used?</source>
+        <translation>Comment cet ordinateur est-il utilisé&#xa0;?</translation>
+    </message>
+    <message>
+        <source>Each computer has one role, which can be changed later.</source>
+        <translation>Chaque ordinateur a un rôle, qui peut être changé plus tard.</translation>
+    </message>
+    <message>
+        <source>Starting...</source>
+        <translation>Démarrage...</translation>
+    </message>
+    <message>
+        <source>Stopping...</source>
+        <translation>Arrêt...</translation>
+    </message>
+    <message>
+        <source>Trying again in a moment...</source>
+        <translation>Nouvel essai dans un instant...</translation>
+    </message>
+    <message>
+        <source>Not connected</source>
+        <translation>Non connecté</translation>
+    </message>
+    <message>
+        <source>Say which computer to connect to.</source>
+        <translation>Indiquez à quel ordinateur se connecter.</translation>
+    </message>
+    <message>
+        <source>Connect to control this computer from %1.</source>
+        <translation>Connectez-vous pour contrôler cet ordinateur depuis %1.</translation>
+    </message>
+    <message>
+        <source>Connected to %1</source>
+        <translation>Connecté à %1</translation>
+    </message>
+    <message>
+        <source>Its keyboard and mouse also control this computer.</source>
+        <translation>Son clavier et sa souris contrôlent aussi cet ordinateur.</translation>
+    </message>
+    <message>
+        <source>Connecting to %1...</source>
+        <translation>Connexion à %1...</translation>
+    </message>
+    <message>
+        <source>%1 can&apos;t be reached</source>
+        <translation>%1 est injoignable</translation>
+    </message>
+    <message>
+        <source>This computer keeps trying to connect.</source>
+        <translation>Cet ordinateur continue d&apos;essayer de se connecter.</translation>
+    </message>
+    <message>
+        <source>Sharing is off</source>
+        <translation>Le partage est désactivé</translation>
+    </message>
+    <message>
+        <source>Start it to use this keyboard and mouse on other computers.</source>
+        <translation>Activez-le pour utiliser ce clavier et cette souris sur d&apos;autres ordinateurs.</translation>
+    </message>
+    <message>
+        <source>Start it to use this keyboard and mouse on %1.</source>
+        <translation>Activez-le pour utiliser ce clavier et cette souris sur %1.</translation>
+    </message>
+    <message>
+        <source>Waiting for a first computer</source>
+        <translation>En attente d&apos;un premier ordinateur</translation>
+    </message>
+    <message>
+        <source>Open %1 on the other computer and have it connect to %2. It then shows up here.</source>
+        <translation>Ouvrez %1 sur l&apos;autre ordinateur et connectez-le à %2. Il apparaîtra alors ici.</translation>
+    </message>
+    <message>
+        <source>Sharing is on</source>
+        <translation>Le partage est actif</translation>
+    </message>
+    <message>
+        <source>The keyboard and mouse of %1 also control %2.</source>
+        <translation>Le clavier et la souris de %1 contrôlent aussi %2.</translation>
+    </message>
+    <message>
+        <source>Waiting for %1...</source>
+        <translation>En attente de %1...</translation>
+    </message>
+    <message>
+        <source>Some computers can&apos;t be reached</source>
+        <translation>Des ordinateurs sont injoignables</translation>
+    </message>
+    <message>
+        <source>It connects by itself as soon as it&apos;s back.</source>
+        <translation>Il se connectera tout seul dès son retour.</translation>
+    </message>
+    <message>
+        <source>The others work. Missing: %1.</source>
+        <translation>Les autres fonctionnent. Manquants&#xa0;: %1.</translation>
+    </message>
+    <message>
+        <source>This computer</source>
+        <translation>Cet ordinateur</translation>
+    </message>
+    <message>
+        <source>Connected</source>
+        <translation>Connecté</translation>
+    </message>
+    <message>
+        <source>Waiting...</source>
+        <translation>En attente...</translation>
+    </message>
+    <message>
+        <source>Unreachable</source>
+        <translation>Injoignable</translation>
+    </message>
+    <message>
+        <source>%1 × %2</source>
+        <translation>%1 × %2</translation>
+    </message>
+    <message>
+        <source>Screen %1: %2</source>
+        <translation>Écran %1&#xa0;: %2</translation>
+    </message>
+    <message>
+        <source>Known once it has connected</source>
+        <translation>Connus après sa première connexion</translation>
+    </message>
+    <message>
+        <source>Controlled from another computer</source>
+        <translation>Contrôlé depuis un autre ordinateur</translation>
+    </message>
+    <message>
+        <source>Shares its keyboard and mouse</source>
+        <translation>Partage son clavier et sa souris</translation>
+    </message>
+    <message>
+        <source>Turn sharing off to rename it</source>
+        <translation>Désactivez le partage pour le renommer</translation>
+    </message>
+    <message>
+        <source>Up to %1 MB per copy</source>
+        <translation>Jusqu&apos;à %1 Mo par copie</translation>
+    </message>
+    <message>
+        <source>Not copied</source>
+        <translation>Non copiés</translation>
+    </message>
+</context>
+<context>
     <name>HotkeyDialog</name>
     <message>
         <source>Hotkey</source>
@@ -461,19 +756,19 @@ Voulez-vous vous connecter au serveur ?
     <name>LogDock</name>
     <message>
         <source>Log</source>
-        <translation>Journal</translation>
+        <translation type="vanished">Journal</translation>
     </message>
     <message>
         <source>Detach from window</source>
-        <translation>Détacher de la fenêtre</translation>
+        <translation type="vanished">Détacher de la fenêtre</translation>
     </message>
     <message>
         <source>Close Log</source>
-        <translation>Fermer le journal</translation>
+        <translation type="vanished">Fermer le journal</translation>
     </message>
     <message>
         <source>Attach to window</source>
-        <translation>Attacher à la fenêtre</translation>
+        <translation type="vanished">Attacher à la fenêtre</translation>
     </message>
 </context>
 <context>
@@ -504,58 +799,73 @@ Voulez-vous vous connecter au serveur ?
     </message>
 </context>
 <context>
+    <name>LogPage</name>
+    <message>
+        <source>Log</source>
+        <translation>Journal</translation>
+    </message>
+    <message>
+        <source>What the app has done since it was opened.</source>
+        <translation>Ce que l&apos;application a fait depuis son ouverture.</translation>
+    </message>
+    <message>
+        <source>Save...</source>
+        <translation>Enregistrer...</translation>
+    </message>
+</context>
+<context>
     <name>MainWindow</name>
     <message>
         <source>This computer&apos;s name:</source>
-        <translation>Nom de cet ordinateur :</translation>
+        <translation type="vanished">Nom de cet ordinateur :</translation>
     </message>
     <message>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Name can&apos;t have have spaces or special characters&lt;/p&gt;&lt;p&gt;Use Enter to save the name change.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Le nom ne peut contenir ni espaces ni caractères spéciaux&lt;/p&gt;&lt;p&gt;Appuyez sur Entrée pour enregistrer le nouveau nom.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation type="vanished">&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Le nom ne peut contenir ni espaces ni caractères spéciaux&lt;/p&gt;&lt;p&gt;Appuyez sur Entrée pour enregistrer le nouveau nom.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <source>Edit Computer Name</source>
-        <translation>Modifier le nom de l’ordinateur</translation>
+        <translation type="vanished">Modifier le nom de l’ordinateur</translation>
     </message>
     <message>
         <source>Use this computer&apos;s keyboard and mouse
 (make this computer the server)</source>
-        <translation>Utiliser le clavier et la souris de cet ordinateur
+        <translation type="vanished">Utiliser le clavier et la souris de cet ordinateur
 (cet ordinateur devient le serveur)</translation>
     </message>
     <message>
         <source>Use another computer’s mouse and keyboard
 (make this computer the client)</source>
-        <translation>Utiliser la souris et le clavier d’un autre ordinateur
+        <translation type="vanished">Utiliser la souris et le clavier d’un autre ordinateur
 (cet ordinateur devient le client)</translation>
     </message>
     <message>
         <source>&amp;Configure Server</source>
-        <translation>&amp;Configurer le serveur</translation>
+        <translation type="vanished">&amp;Configurer le serveur</translation>
     </message>
     <message>
         <source>Export server configuration</source>
-        <translation>Exporter la configuration du serveur</translation>
+        <translation type="vanished">Exporter la configuration du serveur</translation>
     </message>
     <message>
         <source>You must select a mode</source>
-        <translation>Vous devez choisir un mode</translation>
+        <translation type="vanished">Vous devez choisir un mode</translation>
     </message>
     <message>
         <source>&amp;Configure Client</source>
-        <translation>&amp;Configurer le client</translation>
+        <translation type="vanished">&amp;Configurer le client</translation>
     </message>
     <message>
         <source>Connect to:</source>
-        <translation>Se connecter à :</translation>
+        <translation type="vanished">Se connecter à :</translation>
     </message>
     <message>
         <source>&lt;html&gt;Hostname or IP address of the server computer.&lt;br/&gt;May contain a comma seperated list.&lt;/html&gt;</source>
-        <translation>&lt;html&gt;Nom ou adresse IP de l’ordinateur serveur.&lt;br/&gt;Peut contenir une liste séparée par des virgules.&lt;/html&gt;</translation>
+        <translation type="vanished">&lt;html&gt;Nom ou adresse IP de l’ordinateur serveur.&lt;br/&gt;Peut contenir une liste séparée par des virgules.&lt;/html&gt;</translation>
     </message>
     <message>
         <source>Look for Deskflow Plus servers on this network</source>
-        <translation>Rechercher des serveurs Deskflow Plus sur ce réseau</translation>
+        <translation type="vanished">Rechercher des serveurs Deskflow Plus sur ce réseau</translation>
     </message>
     <message>
         <source>Find...</source>
@@ -567,7 +877,7 @@ Voulez-vous vous connecter au serveur ?
     </message>
     <message>
         <source>Restart</source>
-        <translation>Redémarrer</translation>
+        <translation type="vanished">Redémarrer</translation>
     </message>
     <message>
         <source>Your current TLS key is smaller than the minimum allowed size, A new key 2048-bit key will be generated.</source>
@@ -691,19 +1001,19 @@ Vérifiez aussi que vous pouvez %1 le fichier de configuration du serveur : %2</
     </message>
     <message>
         <source>&amp;File</source>
-        <translation>&amp;Fichier</translation>
+        <translation type="vanished">&amp;Fichier</translation>
     </message>
     <message>
         <source>&amp;Edit</source>
-        <translation>&amp;Édition</translation>
+        <translation type="vanished">&amp;Édition</translation>
     </message>
     <message>
         <source>&amp;View</source>
-        <translation>&amp;Affichage</translation>
+        <translation type="vanished">&amp;Affichage</translation>
     </message>
     <message>
         <source>&amp;Help</source>
-        <translation>&amp;Aide</translation>
+        <translation type="vanished">&amp;Aide</translation>
     </message>
     <message>
         <source>&amp;Minimize to tray</source>
@@ -828,11 +1138,11 @@ Les noms valides :
     </message>
     <message>
         <source>Using IP: </source>
-        <translation>IP utilisée : </translation>
+        <translation type="vanished">IP utilisée : </translation>
     </message>
     <message>
         <source>Suggested IP: </source>
-        <translation>IP suggérée : </translation>
+        <translation type="vanished">IP suggérée : </translation>
     </message>
     <message>
         <source>&lt;p&gt;If connecting via the hostname fails, try %1&lt;/p&gt;</source>
@@ -852,13 +1162,133 @@ Une IP liée n’est plus valide, vous devrez peut-être redémarrer le serveur.
         <source>one of the following IPs:&lt;br/&gt;%1</source>
         <translation>l’une de ces IP :&lt;br/&gt;%1</translation>
     </message>
+    <message>
+        <source>✅ Admin windows supported</source>
+        <translation>✅ Fenêtres administrateur prises en charge</translation>
+    </message>
+    <message>
+        <source>Enable &amp;admin windows support…</source>
+        <translation>Prendre en charge les fenêtres &amp;administrateur…</translation>
+    </message>
+    <message>
+        <source>deskflow-daemon.exe was not found next to the application.</source>
+        <translation>deskflow-daemon.exe est introuvable à côté de l&apos;application.</translation>
+    </message>
+    <message>
+        <source>Windows only lets a background service control admin windows (disk cleanup, UAC prompts...).
+
+Install or update the %1 background service now? Windows will ask for administrator permission once.</source>
+        <translation>Windows ne laisse qu&apos;un service en arrière-plan contrôler les fenêtres administrateur (nettoyage de disque, demandes UAC...).
+
+Installer ou mettre à jour le service %1 maintenant&#xa0;? Windows demandera une fois l&apos;autorisation d&apos;un administrateur.</translation>
+    </message>
+    <message>
+        <source>Could not prepare the service installation.</source>
+        <translation>Impossible de préparer l&apos;installation du service.</translation>
+    </message>
+    <message>
+        <source>The background service could not be installed.</source>
+        <translation>Le service en arrière-plan n&apos;a pas pu être installé.</translation>
+    </message>
+    <message>
+        <source>Background service installed: admin windows are now supported.</source>
+        <translation>Service installé&#xa0;: les fenêtres administrateur sont maintenant prises en charge.</translation>
+    </message>
+    <message>
+        <source>Admin windows are not supported yet. Click here to enable them.</source>
+        <translation>Les fenêtres administrateur ne sont pas encore prises en charge. Cliquez ici pour les activer.</translation>
+    </message>
+    <message>
+        <source>Copy and paste</source>
+        <translation>Copier-coller</translation>
+    </message>
+    <message>
+        <source>What&apos;s copied on one computer can be pasted on the others.</source>
+        <translation>Ce qui est copié sur un ordinateur peut être collé sur les autres.</translation>
+    </message>
+    <message>
+        <source>Hotkeys</source>
+        <translation>Raccourcis</translation>
+    </message>
+    <message>
+        <source>Keys that switch computers or press other keys, whichever computer is in use.</source>
+        <translation>Des touches pour changer d&apos;ordinateur ou en simuler d&apos;autres, quel que soit l&apos;ordinateur utilisé.</translation>
+    </message>
+    <message>
+        <source>Mouse and keyboard</source>
+        <translation>Souris et clavier</translation>
+    </message>
+    <message>
+        <source>How the mouse goes from one computer to another.</source>
+        <translation>Comment la souris passe d&apos;un ordinateur à l&apos;autre.</translation>
+    </message>
+    <message>
+        <source>How this computer follows the server&apos;s mouse and keyboard.</source>
+        <translation>Comment cet ordinateur suit la souris et le clavier du serveur.</translation>
+    </message>
+    <message>
+        <source>Network and security</source>
+        <translation>Réseau et sécurité</translation>
+    </message>
+    <message>
+        <source>How the computers find each other, and how what&apos;s sent between them is protected.</source>
+        <translation>Comment les ordinateurs se trouvent, et comment leurs échanges sont protégés.</translation>
+    </message>
+    <message>
+        <source>Application</source>
+        <translation>Application</translation>
+    </message>
+    <message>
+        <source>How %1 looks, starts and updates on this computer.</source>
+        <translation>L&apos;apparence, le démarrage et les mises à jour de %1 sur cet ordinateur.</translation>
+    </message>
+    <message>
+        <source>%1 (%2 available)</source>
+        <translation>%1 (%2 disponible)</translation>
+    </message>
+    <message>
+        <source>%1 (up to date)</source>
+        <translation>%1 (à jour)</translation>
+    </message>
+    <message>
+        <source>Starting...</source>
+        <translation>Démarrage...</translation>
+    </message>
+    <message>
+        <source>On</source>
+        <translation>Activé</translation>
+    </message>
+    <message>
+        <source>Stopping...</source>
+        <translation>Arrêt...</translation>
+    </message>
+    <message>
+        <source>Trying again...</source>
+        <translation>Nouvel essai...</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Désactivé</translation>
+    </message>
+    <message>
+        <source>&amp;Export the server configuration...</source>
+        <translation>&amp;Exporter la configuration du serveur...</translation>
+    </message>
+    <message>
+        <source>Rename this computer</source>
+        <translation>Renommer cet ordinateur</translation>
+    </message>
+    <message>
+        <source>Name the other computers know this one by:</source>
+        <translation>Nom sous lequel les autres ordinateurs connaissent celui-ci&#xa0;:</translation>
+    </message>
 </context>
 <context>
     <name>NewComputerWidget</name>
     <message>
         <source>Unnamed</source>
         <extracomment>Used as the hostname. Translation may not contain spaces</extracomment>
-        <translation>SansNom</translation>
+        <translation type="vanished">SansNom</translation>
     </message>
 </context>
 <context>
@@ -1046,19 +1476,19 @@ Une IP liée n’est plus valide, vous devrez peut-être redémarrer le serveur.
     </message>
     <message>
         <source>Computers</source>
-        <translation>Ordinateurs</translation>
+        <translation type="vanished">Ordinateurs</translation>
     </message>
     <message>
         <source>Drag a computer off the layout onto the trashcan to remove it.</source>
-        <translation>Faites glisser un ordinateur hors de la disposition vers la corbeille pour le retirer.</translation>
+        <translation type="vanished">Faites glisser un ordinateur hors de la disposition vers la corbeille pour le retirer.</translation>
     </message>
     <message>
         <source>Drag computers anywhere; they snap together. The cursor crosses wherever two computers touch. Double click a computer to edit it.</source>
-        <translation>Placez les ordinateurs où vous voulez ; ils s’aimantent entre eux. Le curseur passe là où deux ordinateurs se touchent. Double-cliquez sur un ordinateur pour le modifier.</translation>
+        <translation type="vanished">Placez les ordinateurs où vous voulez ; ils s’aimantent entre eux. Le curseur passe là où deux ordinateurs se touchent. Double-cliquez sur un ordinateur pour le modifier.</translation>
     </message>
     <message>
         <source>Drag onto the layout to add a new computer.</source>
-        <translation>Faites glisser sur la disposition pour ajouter un ordinateur.</translation>
+        <translation type="vanished">Faites glisser sur la disposition pour ajouter un ordinateur.</translation>
     </message>
     <message>
         <source>Hotkeys</source>
@@ -1098,7 +1528,7 @@ Une IP liée n’est plus valide, vous devrez peut-être redémarrer le serveur.
     </message>
     <message>
         <source>Advanced</source>
-        <translation>Avancé</translation>
+        <translation type="vanished">Avancé</translation>
     </message>
     <message>
         <source>&amp;Misc</source>
@@ -1213,6 +1643,18 @@ Activer ce réglage désactive la configuration graphique du serveur.</translati
         <source>Browse for a config file</source>
         <translation>Choisir un fichier de configuration</translation>
     </message>
+    <message>
+        <source>Copy and paste</source>
+        <translation>Copier-coller</translation>
+    </message>
+    <message>
+        <source>Mouse and keyboard</source>
+        <translation>Souris et clavier</translation>
+    </message>
+    <message>
+        <source>Network</source>
+        <translation>Réseau</translation>
+    </message>
 </context>
 <context>
     <name>SettingsDialog</name>
@@ -1294,7 +1736,7 @@ Activer ce réglage désactive la configuration graphique du serveur.</translati
     </message>
     <message>
         <source>Include version in the window title</source>
-        <translation>Afficher la version dans le titre de la fenêtre</translation>
+        <translation type="vanished">Afficher la version dans le titre de la fenêtre</translation>
     </message>
     <message>
         <source>&amp;Logs</source>
@@ -1464,6 +1906,18 @@ Activer ce réglage désactive la configuration graphique du serveur.</translati
         <source>Checking...</source>
         <translation>Vérification...</translation>
     </message>
+    <message>
+        <source>Theme</source>
+        <translation>Thème</translation>
+    </message>
+    <message>
+        <source>Light</source>
+        <translation>Clair</translation>
+    </message>
+    <message>
+        <source>Dark</source>
+        <translation>Sombre</translation>
+    </message>
 </context>
 <context>
     <name>SettingsDialogButtonBox</name>
@@ -1490,6 +1944,76 @@ Activer ce réglage désactive la configuration graphique du serveur.</translati
     <message>
         <source>Reset to default values</source>
         <translation>Revenir aux valeurs par défaut</translation>
+    </message>
+</context>
+<context>
+    <name>SettingsPage</name>
+    <message>
+        <source>Restore defaults</source>
+        <translation>Valeurs par défaut</translation>
+    </message>
+    <message>
+        <source>Undo changes</source>
+        <translation>Annuler les modifications</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Enregistrer</translation>
+    </message>
+    <message>
+        <source>The settings file can&apos;t be written to</source>
+        <translation>Le fichier de réglages ne peut pas être modifié</translation>
+    </message>
+    <message>
+        <source>Save the changes on this page?</source>
+        <translation>Enregistrer les modifications de cette page&#xa0;?</translation>
+    </message>
+    <message>
+        <source>Don&apos;t save</source>
+        <translation>Ne pas enregistrer</translation>
+    </message>
+    <message>
+        <source>Stay here</source>
+        <translation>Rester ici</translation>
+    </message>
+</context>
+<context>
+    <name>Sidebar</name>
+    <message>
+        <source>Screens</source>
+        <translation>Écrans</translation>
+    </message>
+    <message>
+        <source>Copy and paste</source>
+        <translation>Copier-coller</translation>
+    </message>
+    <message>
+        <source>Hotkeys</source>
+        <translation>Raccourcis</translation>
+    </message>
+    <message>
+        <source>Mouse and keyboard</source>
+        <translation>Souris et clavier</translation>
+    </message>
+    <message>
+        <source>Network and security</source>
+        <translation>Réseau et sécurité</translation>
+    </message>
+    <message>
+        <source>Application</source>
+        <translation>Application</translation>
+    </message>
+    <message>
+        <source>Log</source>
+        <translation>Journal</translation>
+    </message>
+    <message>
+        <source>Help and tools</source>
+        <translation>Aide et outils</translation>
+    </message>
+    <message>
+        <source>Sharing</source>
+        <translation>Partage</translation>
     </message>
 </context>
 <context>
@@ -1578,6 +2102,14 @@ Activer ce réglage désactive la configuration graphique du serveur.</translati
     </message>
     <message>
         <source>Encryption Disabled</source>
+        <translation>Chiffrement désactivé</translation>
+    </message>
+    <message>
+        <source>Encrypted connection</source>
+        <translation>Connexion chiffrée</translation>
+    </message>
+    <message>
+        <source>Encryption is off</source>
         <translation>Chiffrement désactivé</translation>
     </message>
 </context>

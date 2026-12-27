@@ -21,6 +21,8 @@ add_library(${target} STATIC
   Diagnostic.h
   FileTail.cpp
   FileTail.h
+  HomePage.cpp
+  HomePage.h
   LayoutGeometry.cpp
   LayoutGeometry.h
   LocalMonitors.cpp
@@ -31,10 +33,13 @@ add_library(${target} STATIC
   Logger.h
   MainWindow.cpp
   MainWindow.h
-  MainWindow.ui
   Messages.cpp
   Messages.h
+  SettingsPage.cpp
+  SettingsPage.h
   StyleUtils.h
+  Theme.cpp
+  Theme.h
   TlsUtility.cpp
   TlsUtility.h
   Updater.cpp
@@ -107,20 +112,20 @@ add_library(${target} STATIC
   widgets/FingerprintPreview.h
   widgets/KeySequenceWidget.cpp
   widgets/KeySequenceWidget.h
-  widgets/LogDock.cpp
-  widgets/LogDock.h
+  widgets/LogPage.cpp
+  widgets/LogPage.h
   widgets/LogWidget.h
   widgets/LogWidget.cpp
-  widgets/NewComputerWidget.cpp
-  widgets/NewComputerWidget.h
-  widgets/RemoveComputerWidget.cpp
-  widgets/RemoveComputerWidget.h
   widgets/SearchWidget.h
   widgets/SearchWidget.cpp
+  widgets/Sidebar.cpp
+  widgets/Sidebar.h
   widgets/StatusBar.cpp
   widgets/StatusBar.h
   widgets/SettingsDialogButtonBox.cpp
   widgets/SettingsDialogButtonBox.h
+  widgets/ToggleSwitch.cpp
+  widgets/ToggleSwitch.h
 )
 
 target_link_libraries(${target}

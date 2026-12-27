@@ -79,6 +79,29 @@
         </layout>
        </item>
        <item>
+        <layout class="QHBoxLayout" name="layoutTheme">
+         <item>
+          <widget class="QLabel" name="lblTheme">
+           <property name="sizePolicy">
+            <sizepolicy hsizetype="Maximum" vsizetype="Preferred">
+             <horstretch>0</horstretch>
+             <verstretch>0</verstretch>
+            </sizepolicy>
+           </property>
+           <property name="text">
+            <string>Theme</string>
+           </property>
+           <property name="buddy">
+            <cstring>comboTheme</cstring>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QComboBox" name="comboTheme"/>
+         </item>
+        </layout>
+       </item>
+       <item>
         <layout class="QHBoxLayout" name="layoutUpdates">
          <item>
           <widget class="QLabel" name="lblUpdates">
@@ -269,13 +292,6 @@
          </property>
          <property name="toolTip">
           <string>Starts in the background each time you sign in and, if it was running before, connects again</string>
-         </property>
-        </widget>
-       </item>
-       <item>
-        <widget class="QCheckBox" name="cbShowVersion">
-         <property name="text">
-          <string>Include version in the window title</string>
          </property>
         </widget>
        </item>

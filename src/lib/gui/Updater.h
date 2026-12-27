@@ -37,6 +37,8 @@ public:
 
 Q_SIGNALS:
   void updateFound(const QString &version);
+  //! A check found nothing newer than this version
+  void upToDate();
   //! A check from checkNow finished
   void checkFinished();
   //! The installer is running, and the app should quit so it isn't waited on

@@ -126,6 +126,7 @@ void Updater::check(QWidget *parent, bool manual)
         newerRelease(reply->readAll(), currentVersion(), Settings::value(Settings::Gui::UpdateTestBuilds).toBool());
     if (!release) {
       qDebug("%s is the newest version", kVersion);
+      Q_EMIT upToDate();
       if (manual && parent)
         QMessageBox::information(
             over, tr("Check for updates"), tr("You have the newest version of %1, %2.").arg(kDisplayName, kVersion)

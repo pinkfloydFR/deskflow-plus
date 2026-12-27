@@ -45,9 +45,12 @@ protected:
 private:
   void updateText();
   void updateTimerLabel();
+  void setStatusText(const QString &text);
   QPushButton *m_btnFingerprint = nullptr;
   QLabel *m_lblSecurityIcon = nullptr;
+  QLabel *m_lblSecurity = nullptr;
   QLabel *m_lblStatus = nullptr;
+  QString m_statusText;
   QPushButton *m_btnUpdate = nullptr;
   QLabel *m_lblSlowConnection = nullptr;
   QMap<QString, int> m_slowConnections;

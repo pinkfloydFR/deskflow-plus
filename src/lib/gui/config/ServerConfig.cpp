@@ -291,6 +291,36 @@ void ServerConfig::addClient(const QString &clientName)
   m_computers.addComputerByPriority(Computer(clientName));
 }
 
+bool ServerConfig::ensureServer()
+{
+  const auto name = getServerName();
+  if (int index = -1; findComputerName(name, index)) {
+    m_computers[index].markAsServer();
+    return false;
+  }
+
+  Computer server(name);
+  server.markAsServer();
+  server.setMonitors(deskflow::gui::localMonitors());
+  m_computers.placeInLayout(server);
+  if (auto &middle = m_computers[m_columns * (m_rows / 2) + m_columns / 2]; middle.isNull())
+    middle = server;
+  else
+    m_computers.addComputerToFirstEmpty(server);
+  return true;
+}
+
+void ServerConfig::commitAndTidy()
+{
+  commit();
+  QStringList known;
+  for (const auto &computer : std::as_const(m_computers)) {
+    if (!computer.isNull())
+      known.append(QStringLiteral("computer_%1").arg(computer.name()));
+  }
+  Settings::removeUnknownComputers(known);
+}
+
 bool ServerConfig::updateComputerMonitors(const QString &computerName, const QList<QRect> &monitors)
 {
   if (monitors.isEmpty())

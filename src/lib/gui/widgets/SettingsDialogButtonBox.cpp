@@ -50,6 +50,17 @@ SettingsDialogButtonBox::SettingsDialogButtonBox(QWidget *parent)
 void SettingsDialogButtonBox::enableSave(bool enable) const
 {
   m_buttonBox->button(QDialogButtonBox::Save)->setEnabled(enable);
+  Q_EMIT changed();
+}
+
+bool SettingsDialogButtonBox::canSave() const
+{
+  return m_buttonBox->button(QDialogButtonBox::Save)->isEnabledTo(m_buttonBox);
+}
+
+bool SettingsDialogButtonBox::canRestoreDefaults() const
+{
+  return m_buttonBox->button(QDialogButtonBox::RestoreDefaults)->isEnabledTo(m_buttonBox);
 }
 
 void SettingsDialogButtonBox::enableReset(bool enable) const
@@ -60,6 +71,7 @@ void SettingsDialogButtonBox::enableReset(bool enable) const
 void SettingsDialogButtonBox::enableRestoreDefaults(bool enable) const
 {
   m_buttonBox->button(QDialogButtonBox::RestoreDefaults)->setEnabled(enable);
+  Q_EMIT changed();
 }
 
 void SettingsDialogButtonBox::changeEvent(QEvent *e)

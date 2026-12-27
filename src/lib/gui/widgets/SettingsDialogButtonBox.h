@@ -19,11 +19,15 @@ public:
   void enableSave(bool enable) const;
   void enableReset(bool enable) const;
   void enableRestoreDefaults(bool enable) const;
+  bool canSave() const;
+  bool canRestoreDefaults() const;
 Q_SIGNALS:
   void accepted();
   void rejected();
   void reset();
   void restoreDefault();
+  //! What can be saved or restored changed, for a page that has buttons of its own in place of these
+  void changed() const;
 
 protected:
   void changeEvent(QEvent *e) override;

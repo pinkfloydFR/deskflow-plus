@@ -10,7 +10,7 @@ create_test(
   SOURCE ComputerLayoutTests.cpp
   WORKING_DIRECTORY "${CMAKE_BINARY_DIR}/src/lib/gui"
 )
-# the dialog's headers include each other relative to the gui library
+# the page's headers include each other relative to the gui library
 target_include_directories(ComputerLayoutTests PRIVATE "${CMAKE_SOURCE_DIR}/src/lib/gui")
 
 create_test(

@@ -19,10 +19,12 @@ class QTextStream;
 class QSettings;
 class QString;
 class QFile;
+class HomePage;
 class ServerConfigDialog;
 
 class ServerConfig : public ComputerConfig
 {
+  friend class HomePage;
   friend class ServerConfigDialog;
   friend QTextStream &operator<<(QTextStream &outStream, const ServerConfig &config);
 
@@ -56,6 +58,13 @@ public:
   QString configFile() const;
   bool useExternalConfig() const;
   void addClient(const QString &clientName);
+
+  //! Puts this computer in the layout if it isn't there yet
+  //! @return true if it had to be added
+  bool ensureServer();
+
+  //! commit(), and forget the settings of computers no longer in the layout
+  void commitAndTidy();
 
   /**
    * @brief Apply the monitors a connected client reported, keeping where it sits in the layout.

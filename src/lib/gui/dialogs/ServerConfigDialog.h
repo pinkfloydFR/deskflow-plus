@@ -8,11 +8,12 @@
 
 #pragma once
 
-#include "ComputerSetupModel.h"
 #include "common/NetworkProtocol.h"
 #include "config/ServerConfig.h"
 
 #include <QDialog>
+
+#include <optional>
 
 class SettingsDialogButtonBox;
 class QItemSelection;
@@ -26,19 +27,28 @@ class ServerConfigDialog : public QDialog
   Q_OBJECT
 
 public:
+  enum class Section
+  {
+    Hotkeys,
+    Clipboard,
+    Switching,
+    Network
+  };
+
   ServerConfigDialog(QWidget *parent, ServerConfig &config);
   ~ServerConfigDialog() override;
-  bool addClient(const QString &clientName);
-  void message(const QString &message)
+
+  //! Leaves only this section, for a page of the main window
+  void showOnly(Section section);
+
+private:
+  //! Whether this section can be seen, as restoring the defaults leaves the others alone
+  bool shows(Section section) const
   {
-    m_message = message;
+    return !m_onlySection || *m_onlySection == section;
   }
 
 protected:
-  void onComputerRemoved();
-  void addClient();
-  bool addComputer(const QString &clientName, bool doSilent);
-
   void addHotkey();
   void editHotkey();
   void removeHotkey();
@@ -78,14 +88,6 @@ protected:
   {
     return m_serverConfig;
   }
-  void setOriginalServerConfig(const ServerConfig &s)
-  {
-    m_originalServerConfig = s;
-  }
-  ComputerSetupModel &model()
-  {
-    return m_computerSetupModel;
-  }
 
 private:
   void save();
@@ -101,9 +103,6 @@ private:
   bool isGeneralConfigDefault() const;
   void setButtonBoxEnabledButtons() const;
   std::unique_ptr<Ui::ServerConfigDialog> ui;
-  QString m_message = "";
-  int m_columns;
-  int m_rows;
   ServerConfig &m_originalServerConfig;
   NetworkProtocol m_protocol;
   bool m_enableClipboard;
@@ -123,7 +122,7 @@ private:
   bool m_disableLockToComputer;
   bool m_defaultLockToComputerState;
   QString m_originalServerConfigUsesExternalFile;
+  std::optional<Section> m_onlySection;
   ServerConfig m_serverConfig;
-  ComputerSetupModel m_computerSetupModel;
   SettingsDialogButtonBox *m_buttonBox = nullptr;
 };
