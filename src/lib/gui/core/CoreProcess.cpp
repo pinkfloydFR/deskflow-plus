@@ -713,9 +713,15 @@ bool CoreProcess::handleUserShellCommand(const QString &command, const QString &
   }
   if (command == "shellClipboardFiles") {
     // the core runs as SYSTEM and can't see the user's clipboard; answered with id|paths
-    const auto files = deskflow::shell::encodePaths(deskflow::shell::clipboardFiles());
-    if (m_coreIpcClient != nullptr)
-      m_coreIpcClient->sendCommand(QStringLiteral("shellClipboardFiles"), QStringLiteral("%1|%2").arg(args, files));
+    const auto files = deskflow::shell::clipboardFiles();
+    if (m_coreIpcClient == nullptr)
+      return true;
+    if (files)
+      m_coreIpcClient->sendCommand(
+          QStringLiteral("shellClipboardFiles"), QStringLiteral("%1|%2").arg(args, deskflow::shell::encodePaths(*files))
+      );
+    else
+      m_coreIpcClient->sendCommand(QStringLiteral("shellClipboardUnread"), args);
     return true;
   }
   if (command == "shellPutClipboardFiles") {

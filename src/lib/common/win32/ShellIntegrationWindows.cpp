@@ -434,7 +434,7 @@ void revealInFileManager(const std::vector<std::filesystem::path> &items)
   });
 }
 
-std::vector<std::filesystem::path> clipboardFiles()
+std::optional<std::vector<std::filesystem::path>> clipboardFiles()
 {
   std::vector<std::filesystem::path> items;
   constexpr int kAttempts = 10;
@@ -449,7 +449,7 @@ std::vector<std::filesystem::path> clipboardFiles()
     for (int i = 0; i < 10 && !(opened = OpenClipboard(nullptr)); ++i)
       Sleep(20);
     if (!opened)
-      return items;
+      return std::nullopt;
 
     if (!IsClipboardFormatAvailable(CF_HDROP)) {
       bool filesComing = false;
@@ -457,7 +457,7 @@ std::vector<std::filesystem::path> clipboardFiles()
         filesComing = filesComing || IsClipboardFormatAvailable(RegisterClipboardFormatW(name));
       CloseClipboard();
       if (!filesComing)
-        break;
+        return items;
       continue;
     }
 
@@ -471,6 +471,8 @@ std::vector<std::filesystem::path> clipboardFiles()
     }
     CloseClipboard();
   }
+  if (items.empty())
+    return std::nullopt;
   return items;
 }
 

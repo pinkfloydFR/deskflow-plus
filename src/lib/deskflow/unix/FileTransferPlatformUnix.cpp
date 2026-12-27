@@ -15,6 +15,11 @@ std::vector<std::filesystem::path> filesOnClipboard()
   return {};
 }
 
+bool prepareFilesOnClipboard(std::function<void()>)
+{
+  return true;
+}
+
 bool putFilesOnClipboard(const std::vector<std::filesystem::path> &)
 {
   return false;

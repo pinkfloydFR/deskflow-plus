@@ -9,6 +9,7 @@
 #include <QString>
 
 #include <filesystem>
+#include <optional>
 #include <vector>
 
 //! The parts of file transfer that must run as the signed in user
@@ -50,8 +51,9 @@ void nudgeCursor();
 
 //@}
 
-//! The files copied on the clipboard, retried while a copy is still under way; empty if there are none
-std::vector<std::filesystem::path> clipboardFiles();
+//! The files copied on the clipboard, retried while a copy is still under way; empty if there are none, nullopt if it
+//! couldn't be read
+std::optional<std::vector<std::filesystem::path>> clipboardFiles();
 
 //! Put files on the clipboard so that pasting copies them; any text already there is kept
 bool putClipboardFiles(const std::vector<std::filesystem::path> &items);

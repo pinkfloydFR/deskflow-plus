@@ -66,7 +66,7 @@ std::vector<std::filesystem::path> filesOnClipboard()
 {
   // running as SYSTEM, the user's clipboard is the GUI's to read
   if (userShell::delegated()) {
-    const auto files = userShell::clipboardFiles();
+    const auto files = userShell::clipboardFiles(GetClipboardSequenceNumber());
     if (!files)
       LOG_WARN("the Deskflow Plus window didn't answer when asked for the copied files");
     else
@@ -132,6 +132,11 @@ std::vector<std::filesystem::path> filesOnClipboard()
   } else
     LOG_DEBUG("the clipboard has %d copied items", static_cast<int>(items.size()));
   return items;
+}
+
+bool prepareFilesOnClipboard(std::function<void()> ready)
+{
+  return !userShell::delegated() || userShell::askClipboardFiles(GetClipboardSequenceNumber(), std::move(ready));
 }
 
 bool putFilesOnClipboard(const std::vector<std::filesystem::path> &items)

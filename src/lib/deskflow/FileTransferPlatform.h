@@ -9,6 +9,7 @@
 #include "common/ShellIntegration.h"
 
 #include <filesystem>
+#include <functional>
 #include <vector>
 
 //! What file transfer needs from the operating system
@@ -20,6 +21,12 @@ namespace deskflow::transfer::platform {
 
 //! The files and folders on the clipboard, if it holds a file list (copied in a file manager)
 std::vector<std::filesystem::path> filesOnClipboard();
+
+//! Get filesOnClipboard() ready to answer at once, when it would have to wait for the GUI
+/*!
+Returns true if it already is. Otherwise \p ready is called once it is, on another thread.
+*/
+bool prepareFilesOnClipboard(std::function<void()> ready);
 
 //! Put files on the clipboard, as if they had been copied in the file manager
 /*!

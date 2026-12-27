@@ -12,6 +12,7 @@
 
 #include <cstdint>
 #include <filesystem>
+#include <functional>
 #include <optional>
 #include <vector>
 
@@ -44,7 +45,18 @@ free to receive the answer.
 std::optional<deskflow::shell::DropFolder> dropFolder();
 
 //! The files on the user's clipboard, read by the GUI; nullopt if it didn't answer in time
-std::optional<std::vector<std::filesystem::path>> clipboardFiles();
+/*!
+Waits for the answer, unless it's already known for this \p version of the clipboard: a number that changes with
+the clipboard, or 0 if there's no telling.
+*/
+std::optional<std::vector<std::filesystem::path>> clipboardFiles(uint32_t version = 0);
+
+//! Have the GUI read which files are on the user's clipboard, without waiting
+/*!
+Returns true if that's already known for this \p version of it. Otherwise \p known is called once it is, on
+another thread, and never if the clipboard can't be read.
+*/
+bool askClipboardFiles(uint32_t version, std::function<void()> known);
 
 //! Have the GUI put files on the user's clipboard
 void putClipboardFiles(const std::vector<std::filesystem::path> &files);
@@ -58,6 +70,7 @@ void helperConnected(const std::filesystem::path &tempFolder);
 void helperDisconnected();
 void deliverDropFolder(uint64_t id, const deskflow::shell::DropFolder &folder);
 void deliverClipboardFiles(uint64_t id, const std::vector<std::filesystem::path> &files);
+void deliverClipboardUnread(uint64_t id);
 //@}
 
 } // namespace deskflow::core::ipc::userShell

@@ -53,6 +53,9 @@ enum class EventTypes : uint32_t
    */
   TransferFilesListed,
 
+  /// The GUI has said which files are on the user's clipboard, see Client::checkCopiedFiles()
+  CopiedFilesKnown,
+
   /// A stream sends this event when \c read() will return with data.
   StreamInputReady,
 

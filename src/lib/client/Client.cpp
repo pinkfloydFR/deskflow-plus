@@ -252,11 +252,7 @@ bool Client::leave()
     // files copied without this computer being told, see newClipboardFilesCopied(), are announced as the cursor leaves
     // not only when this computer thinks the clipboard isn't its own: after receiving files it believes it is, and a
     // later copy of files here is then never reported by the clipboard itself
-    if (m_maximumClipboardSize != 0 && newClipboardFilesCopied()) {
-      LOG_DEBUG("copied files found as the cursor leaves, announcing them");
-      for (ClipboardID id = 0; id < kClipboardEnd; ++id)
-        announceClipboardGrab(id);
-    }
+    checkCopiedFiles();
 
     // send clipboards that we own and that have changed
     for (ClipboardID id = 0; id < kClipboardEnd; ++id) {
@@ -592,6 +588,7 @@ void Client::cleanupComputer()
   }
   m_transferAgent.reset();
   m_events->removeHandler(EventTypes::TransferFilesListed, getEventTarget());
+  m_events->removeHandler(EventTypes::CopiedFilesKnown, getEventTarget());
 
   // never leave this computer's mouse and keyboard captured for a server that's gone
   if (m_watchingInput) {
@@ -628,6 +625,7 @@ void Client::setupFileTransfer()
     if (m_transferAgent)
       m_transferAgent->finishOffers();
   });
+  m_events->addHandler(EventTypes::CopiedFilesKnown, getEventTarget(), [this](const auto &) { checkCopiedFiles(); });
   m_transferAgent = std::make_unique<TransferAgent>(std::move(hooks));
 }
 
@@ -810,6 +808,24 @@ void Client::announceClipboardGrab(ClipboardID id)
   // otherwise we'll wait until we leave.
   if (!m_active) {
     sendClipboard(id);
+  }
+}
+
+void Client::checkCopiedFiles()
+{
+  if (!m_enableClipboard || m_maximumClipboardSize == 0 || !m_transferAgent || !m_server)
+    return;
+
+  // waiting for the GUI here would freeze the cursor of someone going back and forth between computers
+  if (!deskflow::transfer::platform::prepareFilesOnClipboard([events = m_events, target = getEventTarget()] {
+        events->addEvent(Event(EventTypes::CopiedFilesKnown, target));
+      }))
+    return;
+
+  if (newClipboardFilesCopied()) {
+    LOG_DEBUG("copied files found as the cursor leaves, announcing them");
+    for (ClipboardID id = 0; id < kClipboardEnd; ++id)
+      announceClipboardGrab(id);
   }
 }
 

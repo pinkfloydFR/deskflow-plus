@@ -230,6 +230,8 @@ private:
   void handleShapeChanged();
   void handleClipboardGrabbed(const Event &event);
   void announceClipboardGrab(ClipboardID id);
+  //! Announces files copied here that the server hasn't been told of, now or once the GUI has said which they are
+  void checkCopiedFiles();
   bool newClipboardFilesCopied() const;
   void handleHello();
   void handleSuspend();

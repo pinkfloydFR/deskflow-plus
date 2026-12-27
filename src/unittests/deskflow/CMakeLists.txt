@@ -86,6 +86,14 @@ create_test(
 )
 
 create_test(
+  NAME UserShellTests
+  DEPENDS app
+  LIBS arch base client server io net mt ${extra_libs}
+  SOURCE UserShellTests.cpp
+  WORKING_DIRECTORY "${CMAKE_BINARY_DIR}/src/lib/deskflow"
+)
+
+create_test(
   NAME MouseLagMeterTests
   DEPENDS app
   LIBS arch base ${extra_libs}

@@ -119,6 +119,9 @@ fichiers peuvent ne pas être recompilés, et l'appli garde l'ancienne interface
   problèmes), `LogPage` les affiche ; il reconnaît le **texte exact** des lignes, donc changer un message du cœur demande
   de l'adapter (tests : `ActivityLogTests`). Les lignes utiles sont passées en INFO. `FileTail` ne garde plus le journal
   du service ouvert : sous Windows, cela empêchait son renommage à 1 Mo. Réglages sans effet masqués ou grisés.
+- **1.3.1** : le curseur ne se fige plus ~47 ms en quittant un client. La liste des fichiers copiés est retenue
+  par version du presse-papiers (`GetClipboardSequenceNumber`), et demandée à la fenêtre sans attendre
+  (`userShell::askClipboardFiles`, `Client::checkCopiedFiles`). Tests : `UserShellTests`.
 
 ## Règle d'interface
 

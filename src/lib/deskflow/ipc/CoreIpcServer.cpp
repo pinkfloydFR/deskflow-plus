@@ -72,6 +72,10 @@ void CoreIpcServer::processCommand(QLocalSocket *clientSocket, const QString &co
     }
     return;
   }
+  if (command == QStringLiteral("shellClipboardUnread")) {
+    userShell::deliverClipboardUnread(args.toULongLong());
+    return;
+  }
   if (command == QStringLiteral("shellDropFolder")) {
     // id|path|reveal
     const auto fields = args.split('|');
