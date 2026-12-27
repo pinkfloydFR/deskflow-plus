@@ -4,7 +4,7 @@
   SPDX-License-Identifier: MIT
 
   The setup .exe: installs the Visual C++ runtime if it's missing or too old,
-  then the Deskflow Plus MSI. Built by make-release.ps1.
+  then the Deskflow Plus Files MSI. Built by make-release.ps1.
 
   The test builds, numbered 1.27.0.x, had the upgrade code {3B8E5C71-2A4F-4D96-B0E3-7C1F9A6D2E45}.
   Setup won't install over a higher number of itself, so 1.0 has a new one, and the MSI removes
@@ -14,9 +14,9 @@
      xmlns:bal="http://wixtoolset.org/schemas/v4/wxs/bal"
      xmlns:util="http://wixtoolset.org/schemas/v4/wxs/util">
   <Bundle
-      Name="Deskflow Plus"
+      Name="Deskflow Plus Files"
       Version="$(Version)"
-      Manufacturer="Deskflow Plus"
+      Manufacturer="Deskflow Plus Files"
       UpgradeCode="{619DCDB8-F494-46F7-B6CD-AD6D38B512D3}"
       IconSourceFile="$(Icon)">
 
@@ -27,7 +27,7 @@
           ThemeFile="$(sys.SOURCEFILEDIR)theme\SetupTheme.xml"
           LocalizationFile="$(sys.SOURCEFILEDIR)theme\SetupTheme.wxl"
           LogoFile="$(Logo)"
-          LicenseUrl="https://github.com/wesleypayton/deskflow-plus/blob/master/LICENSE"
+          LicenseUrl="https://github.com/pinkfloydFR/deskflow-plus-files/blob/master/LICENSE"
           ShowVersion="yes" />
     </BootstrapperApplication>
 

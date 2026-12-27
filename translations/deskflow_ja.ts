@@ -52,8 +52,8 @@ p, li { white-space: pre-wrap; }
         <translation>閉じる(&amp;C)</translation>
     </message>
     <message>
-        <source>About Deskflow Plus</source>
-        <translation>Deskflow Plus について</translation>
+        <source>About Deskflow Plus Files</source>
+        <translation>Deskflow Plus Files について</translation>
     </message>
     <message>
         <source>%1, based on Deskflow %2</source>

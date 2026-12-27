@@ -31,6 +31,14 @@ QString command()
   return QStringLiteral("%1 --%2").arg(quotedApp(), kBackgroundOption);
 }
 
+// before 1.4 the app was named Deskflow Plus: without this, a renamed copy would be started twice
+void removeOldName(QSettings &run)
+{
+  const auto oldName = QStringLiteral("Deskflow Plus");
+  if (run.value(oldName).toString().startsWith(quotedApp(), Qt::CaseInsensitive))
+    run.remove(oldName);
+}
+
 } // namespace
 
 bool isSupported()
@@ -43,6 +51,7 @@ void apply(bool enabled)
   QSettings run(kRunKey, QSettings::NativeFormat);
   const auto name = QString::fromUtf8(kDisplayName);
   const auto current = run.value(name).toString();
+  removeOldName(run);
 
   if (enabled) {
     if (current != command()) {

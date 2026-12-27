@@ -52,8 +52,8 @@ p, li { white-space: pre-wrap; }
 &lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;a href=&quot;https://github.com/deskflow/deskflow/graphs/contributors&quot;&gt;&lt;span style=&quot; text-decoration: underline; color:#508ed8;&quot;&gt;Collaboratori al codice&lt;/span&gt;&lt;/a&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
-        <source>About Deskflow Plus</source>
-        <translation>Informazioni su Deskflow Plus</translation>
+        <source>About Deskflow Plus Files</source>
+        <translation>Informazioni su Deskflow Plus Files</translation>
     </message>
     <message>
         <source>%1, based on Deskflow %2</source>

@@ -136,6 +136,15 @@ void UpdaterTests::newerRelease_testBuildsOnlyWhenAsked()
   QCOMPARE(release->setupName, QStringLiteral("deskflow-plus-1.0.1-win-x64-setup.exe"));
   QVERIFY(!release->testBuild);
 
+  // named deskflow-plus-files since the app was renamed
+  const auto renamed = QStringLiteral("deskflow-plus-files-1.4.0-win-x64-setup.exe");
+  const auto afterRename = newerRelease(
+      json({::release(QStringLiteral("plus-v1.4.0"), {asset(renamed)}, false, false)}), QVersionNumber({1, 3, 1}), false
+  );
+  QVERIFY(afterRename.has_value());
+  QCOMPARE(afterRename->version, QVersionNumber({1, 4, 0}));
+  QCOMPARE(afterRename->setupName, renamed);
+
   const auto testBuild = newerRelease(releases, QVersionNumber({1, 0, 0}), true);
   QVERIFY(testBuild.has_value());
   QCOMPARE(testBuild->version, QVersionNumber({1, 0, 1, 4}));

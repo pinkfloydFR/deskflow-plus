@@ -112,12 +112,13 @@ project(
 )
 
 # Define Additional "PROJECT" vars for packaging and metadata
-# settings are kept under this name, so Deskflow Plus and Deskflow can be set up differently
+# the name people see, and of a portable copy's settings file, is the display name. The service and the folders
+# in AppData and ProgramData keep the proper name they have had since 1.0, so installed copies still find them
 set(CMAKE_PROJECT_PROPER_NAME "Deskflow Plus")
-set(CMAKE_PROJECT_DISPLAY_NAME "Deskflow Plus")
-set(CMAKE_PROJECT_VENDOR "${CMAKE_PROJECT_PROPER_NAME} Devs")
+set(CMAKE_PROJECT_DISPLAY_NAME "Deskflow Plus Files")
+set(CMAKE_PROJECT_VENDOR "${CMAKE_PROJECT_DISPLAY_NAME} Devs")
 set(CMAKE_PROJECT_COPYRIGHT "(C) 2024-2026 ${CMAKE_PROJECT_VENDOR}")
-set(CMAKE_PROJECT_CONTACT "${CMAKE_PROJECT_PROPER_NAME} <maintainers@deskflow.org>")
+set(CMAKE_PROJECT_CONTACT "${CMAKE_PROJECT_DISPLAY_NAME} <maintainers@deskflow.org>")
 set(CMAKE_PROJECT_REV_FQDN "org.deskflow.deskflow")
 
 #Unset the vars used in the project call

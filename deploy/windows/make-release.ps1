@@ -7,8 +7,8 @@
 
 .DESCRIPTION
   Produces, in <build>\packages:
-    deskflow-plus-<version>-win-x64-setup.exe     installs the Visual C++ runtime if needed, then the MSI
-    deskflow-plus-<version>-win-x64-portable.exe  self-extracting; unpacks a portable copy to a folder you pick
+    deskflow-plus-files-<version>-win-x64-setup.exe     installs the Visual C++ runtime if needed, then the MSI
+    deskflow-plus-files-<version>-win-x64-portable.exe  self-extracting; unpacks a portable copy to a folder you pick
   along with the MSI and portable ZIP they are made from.
 
   Configure and build first, for example:

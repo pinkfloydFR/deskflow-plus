@@ -15,6 +15,9 @@
 #include <QSaveFile>
 #include <QSettings>
 
+#include <filesystem>
+#include <system_error>
+
 #ifdef Q_OS_WIN
 #include <Windows.h>
 
@@ -52,6 +55,26 @@ bool copyIfMissing(const QString &from, const QString &to)
     return false;
   QDir().mkpath(QFileInfo(to).absolutePath());
   return QFile::copy(from, to);
+}
+
+// a portable zip carries a settings file with next to nothing in it, only there to make the copy portable
+constexpr qint64 kBlankSettingsSize = 64;
+
+// points the settings file's own path, which the service keeps in it, at the new name. The new name is longer,
+// so nothing is truncated and another of our programs reading it at the same time never finds it empty
+void renameInside(const QString &file, const QString &oldName)
+{
+  QFile settings(file);
+  if (!settings.open(QIODevice::ReadWrite))
+    return;
+  const auto before = settings.readAll();
+  auto after = before;
+  after.replace(
+      QStringLiteral("/settings/%1").arg(oldName).toUtf8(),
+      QStringLiteral("/settings/%1").arg(QFileInfo(file).fileName()).toUtf8()
+  );
+  if (after != before && settings.seek(0))
+    settings.write(after);
 }
 
 } // namespace
@@ -100,16 +123,26 @@ void migrate(const Locations &locations)
   if (QString::fromUtf8(kAppName) == kDeskflowName)
     return;
 
-  // a portable copy unpacked before 1.0 has its settings file under Deskflow's name, in its own folder
+  // a portable copy unpacked before 1.4 has its settings file under one of the older names, in its own folder
   if (!locations.portableFile.isEmpty()) {
-    const auto old = QStringLiteral("%1/%2.conf").arg(QFileInfo(locations.portableFile).absolutePath(), kDeskflowName);
-    // unpacking a newer copy over it adds a blank settings file under the new name
-    if (QFileInfo::exists(old) &&
-        (!QFileInfo::exists(locations.portableFile) || QFileInfo(locations.portableFile).size() <= 1)) {
-      QFile::remove(locations.portableFile);
-      QFile::rename(old, locations.portableFile);
+    for (const auto &oldName : {QString::fromUtf8(kAppName), kDeskflowName}) {
+      const auto old = QStringLiteral("%1/%2.conf").arg(QFileInfo(locations.portableFile).absolutePath(), oldName);
+      if (old == locations.portableFile || !QFileInfo::exists(old))
+        continue;
+      // unpacking a newer copy over it adds a blank settings file under the new name
+      if (QFileInfo::exists(locations.portableFile) && QFileInfo(locations.portableFile).size() > kBlankSettingsSize)
+        break;
+      // replaces the blank one in one go: the app and the service may both be starting, and the one that comes
+      // second finds the old file gone and leaves the new one alone
+      std::error_code error;
+      std::filesystem::rename(old.toStdWString(), locations.portableFile.toStdWString(), error);
+      if (!error)
+        renameInside(locations.portableFile, QFileInfo(old).fileName());
+      break;
     }
-    if (QFileInfo::exists(locations.portableFile))
+    // still under the old name if it couldn't be renamed, see Settings::portableSettingsFile()
+    const auto kept = QStringLiteral("%1/%2.conf").arg(QFileInfo(locations.portableFile).absolutePath(), kAppName);
+    if (QFileInfo::exists(locations.portableFile) || QFileInfo::exists(kept))
       return;
   }
 

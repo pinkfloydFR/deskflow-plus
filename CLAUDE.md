@@ -1,6 +1,7 @@
-# Deskflow Plus (fork pinkfloydFR)
+# Deskflow Plus Files (fork pinkfloydFR)
 
-Fork de `wesleypayton/deskflow-plus` (basé sur Deskflow 1.27), branche `master`. Répondre à l'utilisateur en français.
+Fork de `wesleypayton/deskflow-plus` (basé sur Deskflow 1.27), branche `master`.
+Dépôt : `pinkfloydFR/deskflow-plus-files` (nommé `deskflow-plus` jusqu'à la 1.3.1). Répondre à l'utilisateur en français.
 
 ## Contexte
 
@@ -38,8 +39,13 @@ et dossiers passent par la fenêtre (`UserShell.cpp`, `CoreIpcServer.cpp`, `Core
 **Presse-papiers** : il passe par le même flux TCP que la souris, donc une grosse image fige le curseur. Côté client, les
 données reçues comptent comme un signe de vie du serveur. Sous Windows, seul l'id 0 est envoyé (l'id 1 est le même).
 
-**Copie portable** : reconnue à la présence de `settings\Deskflow Plus.conf` à côté de `deskflow.exe`. Tout est dans
-`settings\`. Sans `settings\tls\`, il faut réassocier les deux machines.
+**Noms** : l'application s'appelle « Deskflow Plus Files » (`kDisplayName`). Gardent « Deskflow Plus » (`kAppName`), car les
+copies installées s'y repèrent : le service `DeskflowPlus`, les dossiers `AppData` et `ProgramData`, la clé de registre.
+Ne pas changer non plus les textes de `Discovery.cpp` : ils sont échangés entre les PC.
+
+**Copie portable** : reconnue à la présence de `settings\Deskflow Plus Files.conf` à côté de `deskflow.exe`. L'ancien
+`Deskflow Plus.conf` est renommé au premier lancement (`SettingsMigration.cpp`). Tout est dans `settings\`.
+Sans `settings\tls\`, il faut réassocier les deux machines.
 
 **Mises à jour** (`Updater.cpp`, `UpdateRelease.cpp`, `DaemonUpdater.cpp`) : releases de ce fork (`kUrlReleases`).
 - Le service télécharge le zip portable, vérifie son SHA-256, remplace les fichiers sauf `settings\` et relance l'appli.
@@ -70,8 +76,10 @@ cœur oblige à l'adapter (`ActivityLogTests`). `FileTail` ne garde pas le fichi
 2. `ninja -t clean` dans `dfp-build` (sinon l'ancienne interface peut rester), puis `build2.bat` : version `X.Y.Z.0`.
 3. `deploy\windows\make-portable-zip.ps1 -BinDir D:\Temp\dfp-build\bin -Version X.Y.Z -OutDir D:\Temp\dfp-release`.
    Comparer au zip précédent : mêmes fichiers, 10 `deskflow_*.qm`, aucun `.pem`.
-4. `git push origin master plus-vX.Y.Z`, puis `gh release create plus-vX.Y.Z <zip> --repo pinkfloydFR/deskflow-plus
-   --title "Deskflow Plus X.Y.Z" --notes-file <notes>`. Nom exact : `deskflow-plus-X.Y.Z-win-x64-portable.zip`.
+4. `git push origin master plus-vX.Y.Z`, puis `gh release create plus-vX.Y.Z <zip> --repo pinkfloydFR/deskflow-plus-files
+   --title "Deskflow Plus Files X.Y.Z" --notes-file <notes>`. Nom exact : `deskflow-plus-files-X.Y.Z-win-x64-portable.zip`.
+   **Joindre aussi une copie nommée `deskflow-plus-X.Y.Z-win-x64-portable.zip`** tant qu'un PC est en 1.3.1 ou moins : ces
+   versions ne reconnaissent que ce nom.
 5. Vérifier que le `digest` en ligne est celui du zip local. L'API peut mettre une minute à lister la release.
 
 ## Dépannage

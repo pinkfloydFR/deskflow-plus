@@ -18,9 +18,9 @@ set(CPACK_PROJECT_CONFIG_FILE ${CMAKE_CURRENT_BINARY_DIR}/cpack-options.cmake)
 set(OS_STRING "win-${BUILD_ARCHITECTURE}")
 
 # This fork installs as its own product, so it never silently replaces an official Deskflow install
-set(PACKAGE_DISPLAY_NAME "Deskflow Plus")
+set(PACKAGE_DISPLAY_NAME "Deskflow Plus Files")
 set(PACKAGE_SERVICE_NAME "DeskflowPlus")
-set(PACKAGE_FILE_PREFIX "deskflow-plus")
+set(PACKAGE_FILE_PREFIX "deskflow-plus-files")
 
 list(APPEND CPACK_GENERATOR "ZIP")
 

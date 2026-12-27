@@ -52,8 +52,8 @@ p, li { white-space: pre-wrap; }
         <translation>&amp;Закрыть</translation>
     </message>
     <message>
-        <source>About Deskflow Plus</source>
-        <translation>О программе Deskflow Plus</translation>
+        <source>About Deskflow Plus Files</source>
+        <translation>О программе Deskflow Plus Files</translation>
     </message>
     <message>
         <source>%1, based on Deskflow %2</source>

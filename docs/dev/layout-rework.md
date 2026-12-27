@@ -209,7 +209,7 @@ Updates (`gui/Updater.h`, `common/UpdateRelease.h`):
   once a day after (an hour after a failed check). Test builds are offered only
   with `gui/updateTestBuilds`, which is on by default when running one.
 * A release is used when it has a setup named
-  `deskflow-plus-<version>-win-x64-setup.exe` whose SHA-256 GitHub lists.
+  `deskflow-plus-files-<version>-win-x64-setup.exe` whose SHA-256 GitHub lists.
 * The background service installs it (`apps/deskflow-daemon/DaemonUpdater.h`):
   the app only says which version, and the service fetches the release list
   from the URL it was built with, downloads the setup into the system's own

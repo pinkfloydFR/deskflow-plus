@@ -249,9 +249,10 @@ void DaemonUpdater::runPortableUpdate(const QString &zipPath)
                           "taskkill /f /im deskflow-core.exe >nul 2>&1\r\n"
                           "taskkill /f /im deskflow.exe >nul 2>&1\r\n"
                           "robocopy \"%1\" \"%2\" /E /XD settings /R:10 /W:2 /NFL /NDL /NJH /NJS /NP >nul\r\n"
+                          "sc config DeskflowPlus DisplayName= \"%3\" >nul 2>&1\r\n"
                           "sc start DeskflowPlus >nul 2>&1\r\n"
     )
-                          .arg(QDir::toNativeSeparators(source), app);
+                          .arg(QDir::toNativeSeparators(source), app, kDisplayName);
     file.write(text.toLocal8Bit());
     file.close();
 

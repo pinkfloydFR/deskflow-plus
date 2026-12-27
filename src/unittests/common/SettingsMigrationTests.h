@@ -15,4 +15,6 @@ private Q_SLOTS:
   void copySettingsFile_onlyOnce();
   void migrate_copiesCertificatesNotServiceSettings();
   void migrate_portableKeepsOldSettings();
+  void migrate_portableRenamed();
+  void migrate_portableRenamed_data();
 };

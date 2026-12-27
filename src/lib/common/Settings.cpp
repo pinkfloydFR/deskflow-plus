@@ -83,7 +83,7 @@ Settings::Settings(QObject *parent) : QObject(parent), m_settingsWatcher{new QFi
       UserSettingFile, SystemSettingFile, SystemDir, stateFile, {}, Daemon::ConfigFile
   };
 #ifdef Q_OS_WIN
-  locations.portableFile = portableSettingsFile();
+  locations.portableFile = portableSettingsFile(kDisplayName);
 #endif
   // only Deskflow Plus's own programs use the real settings, so the unit tests don't change or move anyone's
   const bool ownProgram = QCoreApplication::applicationName().startsWith(QString::fromUtf8(kAppName));
@@ -548,8 +548,16 @@ void Settings::restoreDefaultSettings()
 
 QString Settings::portableSettingsFile()
 {
-  static const auto filename =
-      QStringLiteral("%1/settings/%2.conf").arg(QCoreApplication::applicationDirPath(), kAppName);
+  // named after the app since 1.4, and brought over from the old name by the settings migration. The old one
+  // is still used if it couldn't be renamed, rather than starting over without the settings
+  const auto file = portableSettingsFile(kDisplayName);
+  const auto oldFile = portableSettingsFile(kAppName);
+  return !QFileInfo::exists(file) && QFileInfo::exists(oldFile) ? oldFile : file;
+}
+
+QString Settings::portableSettingsFile(const char *name)
+{
+  const auto filename = QStringLiteral("%1/settings/%2.conf").arg(QCoreApplication::applicationDirPath(), name);
   return QFileInfo(filename).absoluteFilePath();
 }
 

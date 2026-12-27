@@ -55,11 +55,11 @@ DropFolder dropFolderAtCursor()
   if (userShell::delegated()) {
     if (const auto folder = userShell::dropFolder(); folder)
       return *folder;
-    LOG_WARN("the Deskflow Plus window didn't say where to drop the files");
+    LOG_WARN("the Deskflow Plus Files window didn't say where to drop the files");
     return {};
   }
   if (!userShell::actsForUser()) {
-    LOG_WARN("can't drop files while running as SYSTEM unless the Deskflow Plus window is open");
+    LOG_WARN("can't drop files while running as SYSTEM unless the Deskflow Plus Files window is open");
     return {};
   }
   return shell::dropFolderAtCursor();

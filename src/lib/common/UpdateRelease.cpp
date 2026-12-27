@@ -27,11 +27,12 @@ std::optional<Release> releaseFrom(const QJsonObject &release)
 {
   // a release is named by three numbers, a test build by four
   // an installed copy updates with the setup, a portable one (settings next to the program) with the zip
+  // files were named deskflow-plus-<version> up to 1.3.1
   static const QRegularExpression setupName(
-      QStringLiteral(R"(^deskflow-plus-(\d+\.\d+\.\d+(?:\.\d+)?)-win-x64-setup\.exe$)")
+      QStringLiteral(R"(^deskflow-plus-(?:files-)?(\d+\.\d+\.\d+(?:\.\d+)?)-win-x64-setup\.exe$)")
   );
   static const QRegularExpression portableName(
-      QStringLiteral(R"(^deskflow-plus-(\d+\.\d+\.\d+(?:\.\d+)?)-win-x64-portable\.zip$)")
+      QStringLiteral(R"(^deskflow-plus-(?:files-)?(\d+\.\d+\.\d+(?:\.\d+)?)-win-x64-portable\.zip$)")
   );
   const auto &assetName = Settings::isPortableMode() ? portableName : setupName;
   static const QRegularExpression sha256(

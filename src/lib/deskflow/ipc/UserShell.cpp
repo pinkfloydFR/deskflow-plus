@@ -231,7 +231,7 @@ void helperConnected(const std::filesystem::path &tempFolder)
     g_clipboardQuestion = {};
   }
   if (runningAsSystem())
-    LOG_INFO("the Deskflow Plus window will handle dragged and dropped files for the signed in user");
+    LOG_INFO("the Deskflow Plus Files window will handle dragged and dropped files for the signed in user");
 }
 
 void helperDisconnected()

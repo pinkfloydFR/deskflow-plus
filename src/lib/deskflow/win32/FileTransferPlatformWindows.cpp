@@ -68,9 +68,9 @@ std::vector<std::filesystem::path> filesOnClipboard()
   if (userShell::delegated()) {
     const auto files = userShell::clipboardFiles(GetClipboardSequenceNumber());
     if (!files)
-      LOG_WARN("the Deskflow Plus window didn't answer when asked for the copied files");
+      LOG_WARN("the Deskflow Plus Files window didn't answer when asked for the copied files");
     else
-      LOG_DEBUG("the Deskflow Plus window found %d copied items on the clipboard", static_cast<int>(files->size()));
+      LOG_DEBUG("the Deskflow Plus Files window found %d copied items on the clipboard", static_cast<int>(files->size()));
     return files.value_or(std::vector<std::filesystem::path>{});
   }
 

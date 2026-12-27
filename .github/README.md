@@ -1,4 +1,4 @@
-# Deskflow Plus
+# Deskflow Plus Files
 
 **Un seul clavier et une seule souris pour plusieurs ordinateurs.** Poussez la souris au bord de l'écran : elle passe
 sur l'ordinateur d'à côté, et le clavier la suit. Le copier-coller aussi, fichiers compris.
@@ -8,7 +8,7 @@ sur l'ordinateur d'à côté, et le clavier la suit. Le copier-coller aussi, fic
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../docs/images/accueil-sombre.png">
   <source media="(prefers-color-scheme: light)" srcset="../docs/images/accueil-clair.png">
-  <img alt="La page Écrans de Deskflow Plus : la carte des écrans de deux ordinateurs, avec une ligne verte là où la souris passe de l'un à l'autre." src="../docs/images/accueil-clair.png">
+  <img alt="La page Écrans de Deskflow Plus Files : la carte des écrans de deux ordinateurs, avec une ligne verte là où la souris passe de l'un à l'autre." src="../docs/images/accueil-clair.png">
 </picture>
 
 > [!NOTE]
@@ -18,8 +18,8 @@ sur l'ordinateur d'à côté, et le clavier la suit. Le copier-coller aussi, fic
 
 ## Télécharger
 
-Prenez `deskflow-plus-X.Y.Z-win-x64-portable.zip` dans la
-[dernière version](https://github.com/pinkfloydFR/deskflow-plus/releases/latest). Il n'y a pas d'installeur : c'est une
+Prenez `deskflow-plus-files-X.Y.Z-win-x64-portable.zip` dans la
+[dernière version](https://github.com/pinkfloydFR/deskflow-plus-files/releases/latest). Il n'y a pas d'installeur : c'est une
 copie portable, à décompresser dans le dossier de votre choix, qui garde ses réglages avec elle. **Windows 64 bits
 uniquement.**
 
@@ -109,9 +109,9 @@ relisez-le avant de le partager.
 ## Limites connues
 
 - Windows uniquement. macOS et Linux ne sont ni compilés ni testés ici.
-- Les fichiers, les vrais écrans et la souris d'un client demandent Deskflow Plus sur les deux ordinateurs. Avec
-  Deskflow, Input Leap ou Barrier en face, il reste la souris, le clavier et le presse-papiers.
-- Deskflow et Deskflow Plus utilisent le même port : un seul à la fois.
+- Les fichiers, les vrais écrans et la souris d'un client demandent Deskflow Plus Files, ou Deskflow Plus, sur les deux
+  ordinateurs. Avec Deskflow, Input Leap ou Barrier en face, il reste la souris, le clavier et le presse-papiers.
+- Deskflow et Deskflow Plus Files utilisent le même port : un seul à la fois.
 
 ## Désinstaller
 
@@ -130,19 +130,19 @@ Comme Deskflow : voir [docs/dev/build.md](../docs/dev/build.md). Le zip portable
 
 ## In English
 
-Deskflow Plus shares one keyboard and mouse between computers: push the cursor off the edge of a screen and it carries on
-to the next computer, with the clipboard, files included. This fork of
+Deskflow Plus Files shares one keyboard and mouse between computers: push the cursor off the edge of a screen and it
+carries on to the next computer, with the clipboard, files included. This fork of
 [wesleypayton/deskflow-plus](https://github.com/wesleypayton/deskflow-plus) adds a redesigned window with a map of your
 screens, light and dark themes, an explanation on hover for the settings, control of administrator windows from a
 portable copy, portable copies that update themselves, and fixes to copying files between computers.
 
-Windows only. Unzip the portable copy from the [latest release](https://github.com/pinkfloydFR/deskflow-plus/releases/latest)
+Windows only. Unzip the portable copy from the [latest release](https://github.com/pinkfloydFR/deskflow-plus-files/releases/latest)
 on each computer and run `deskflow.exe`; it starts next to the clock. The app itself is available in English and nine
 other languages.
 
 ## Crédits
 
-Deskflow Plus repose sur [Deskflow](https://github.com/deskflow/deskflow) et ses
+Deskflow Plus Files repose sur [Deskflow](https://github.com/deskflow/deskflow) et ses
 [contributeurs](https://github.com/deskflow/deskflow/graphs/contributors), héritier de Synergy, créé par Chris Schoeneman
 en 2001. La disposition libre et le transfert de fichiers viennent de
 [wesleypayton/deskflow-plus](https://github.com/wesleypayton/deskflow-plus).

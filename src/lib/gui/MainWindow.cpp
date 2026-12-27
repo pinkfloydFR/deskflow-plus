@@ -686,7 +686,7 @@ void MainWindow::installAdminService()
                           "if errorlevel 1 (\r\n"
                           "  sc create %1 binPath= \"\\\"%2\\\"\" start= auto DisplayName= \"%3\"\r\n"
                           ") else (\r\n"
-                          "  sc config %1 binPath= \"\\\"%2\\\"\" start= auto\r\n"
+                          "  sc config %1 binPath= \"\\\"%2\\\"\" start= auto DisplayName= \"%3\"\r\n"
                           ")\r\n"
                           "sc failure %1 reset= 86400 actions= restart/1000/restart/1000//\r\n"
                           "sc start %1\r\n"
@@ -824,7 +824,7 @@ void MainWindow::saveLogs()
   // the end of a long log is what's wanted
   constexpr qint64 kMaxServiceLog = 4 * 1024 * 1024;
 
-  const auto suggested = QStringLiteral("%1/deskflow-plus-logs-%2.txt")
+  const auto suggested = QStringLiteral("%1/deskflow-plus-files-logs-%2.txt")
                              .arg(
                                  QStandardPaths::writableLocation(QStandardPaths::DesktopLocation),
                                  QDateTime::currentDateTime().toString(QStringLiteral("yyyy-MM-dd-HHmm"))

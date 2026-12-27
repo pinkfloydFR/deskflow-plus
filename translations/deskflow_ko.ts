@@ -52,8 +52,8 @@ p, li { white-space: pre-wrap; }
         <translation>닫기(&amp;C)</translation>
     </message>
     <message>
-        <source>About Deskflow Plus</source>
-        <translation>Deskflow Plus 정보</translation>
+        <source>About Deskflow Plus Files</source>
+        <translation>Deskflow Plus Files 정보</translation>
     </message>
     <message>
         <source>%1, based on Deskflow %2</source>

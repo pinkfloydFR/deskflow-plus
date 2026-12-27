@@ -126,4 +126,43 @@ void SettingsMigrationTests::migrate_portableKeepsOldSettings()
   QVERIFY(!QFileInfo::exists(locations.userFile));
 }
 
+void SettingsMigrationTests::migrate_portableRenamed_data()
+{
+  QTest::addColumn<QByteArray>("already");
+  QTest::addColumn<bool>("takesOld");
+  // updated by the service, which leaves the settings folder alone
+  QTest::newRow("updated") << QByteArray() << true;
+  // unpacked by hand over the old copy, with the settings file the zip carries
+  QTest::newRow("unpacked over") << QByteArray("[gui]\r\nupdateMode=ask\r\n") << true;
+  // the new file is in use: never replaced
+  QTest::newRow("in use") << QByteArray("[core]\ncomputerName=NEW\nport=24900\n[gui]\nupdateMode=always\n[log]\nlevel=INFO\n")
+                          << false;
+}
+
+void SettingsMigrationTests::migrate_portableRenamed()
+{
+  QFETCH(QByteArray, already);
+  QFETCH(bool, takesOld);
+
+  QTemporaryDir dir;
+  const auto folder = dir.path() + "/settings/";
+  const auto oldFile = folder + "Deskflow Plus.conf";
+  const auto certificate = QByteArray("[security]\ncertificate=C:/ProgramData/Deskflow Plus/tls/deskflow.pem\n");
+  writeFile(oldFile, "[daemon]\nconfigFile=" + oldFile.toUtf8() + "\n" + certificate);
+  if (!already.isEmpty())
+    writeFile(folder + "Deskflow Plus Files.conf", already);
+
+  Locations locations;
+  locations.portableFile = folder + "Deskflow Plus Files.conf";
+  locations.userFile = dir.path() + "/user/Deskflow Plus/Deskflow Plus.conf";
+  migrate(locations);
+  // a second start changes nothing
+  migrate(locations);
+
+  const auto moved = "[daemon]\nconfigFile=" + locations.portableFile.toUtf8() + "\n" + certificate;
+  QCOMPARE(readFile(locations.portableFile), takesOld ? moved : already);
+  QCOMPARE(QFileInfo::exists(oldFile), !takesOld);
+  QVERIFY(!QFileInfo::exists(locations.userFile));
+}
+
 QTEST_MAIN(SettingsMigrationTests)
