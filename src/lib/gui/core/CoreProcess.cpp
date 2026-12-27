@@ -842,6 +842,27 @@ QString CoreProcess::correctedAddress(const QString &address) const
   return wrapIpv6(address.simplified());
 }
 
+//! The end of the service's log, and of the one before if that one has only just been started
+static QStringList readLogHistory(const QString &logPath)
+{
+  constexpr qint64 kEnough = 1024 * 1024;
+  QByteArray text;
+  for (const auto &path : {logPath, logPath + QStringLiteral(".1")}) {
+    const auto wanted = kEnough - text.size();
+    QFile file(path);
+    if (wanted < kEnough / 4 || !file.open(QIODevice::ReadOnly))
+      continue;
+    const bool cut = file.size() > wanted;
+    if (cut)
+      file.seek(file.size() - wanted);
+    auto part = file.readAll();
+    if (cut)
+      part.remove(0, part.indexOf('\n') + 1);
+    text.prepend(part);
+  }
+  return QString::fromUtf8(text).split(kLineSplitRegex, Qt::SkipEmptyParts);
+}
+
 void CoreProcess::setupDaemonLogTail(const QString &logPath)
 {
   qDebug() << "daemon log path:" << logPath;
@@ -858,6 +879,7 @@ void CoreProcess::setupDaemonLogTail(const QString &logPath)
   if (m_daemonFileTail) {
     m_daemonFileTail->setWatchedFile(logPath);
   } else {
+    Q_EMIT logHistory(readLogHistory(logPath));
     m_daemonFileTail = new FileTail(logPath, this);
     connect(m_daemonFileTail, &FileTail::newLine, this, &CoreProcess::handleLogLines);
   }

@@ -604,7 +604,8 @@ void ServerProxy::setClipboard()
     clipboard.unmarshall(data, 0);
     m_client->setClipboard(id, &clipboard);
 
-    LOG_INFO("clipboard was updated");
+    // a clipboard without any format is only its count of them
+    LOG_INFO("clipboard was updated%s", data.size() <= sizeof(uint32_t) ? " (empty)" : "");
   } else if (r == TransferState::Error) {
     requestDisconnect("invalid clipboard data from server");
   }

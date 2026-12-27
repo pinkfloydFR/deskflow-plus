@@ -870,11 +870,323 @@ Il se connecte à celui qui a le clavier et la souris. C&apos;est un client.</tr
     </message>
     <message>
         <source>What the app has done since it was opened.</source>
-        <translation>Ce que l&apos;application a fait depuis son ouverture.</translation>
+        <translation type="vanished">Ce que l&apos;application a fait depuis son ouverture.</translation>
     </message>
     <message>
         <source>Save...</source>
         <translation>Enregistrer...</translation>
+    </message>
+    <message>
+        <source>What happened between your computers.</source>
+        <translation>Ce qui s&apos;est passé entre vos ordinateurs.</translation>
+    </message>
+    <message>
+        <source>Everything</source>
+        <translation>Tout</translation>
+    </message>
+    <message>
+        <source>Connections</source>
+        <translation>Connexions</translation>
+    </message>
+    <message>
+        <source>Copy and paste</source>
+        <translation>Copier-coller</translation>
+    </message>
+    <message>
+        <source>Problems</source>
+        <translation>Problèmes</translation>
+    </message>
+    <message>
+        <source>Problems (%1)</source>
+        <translation>Problèmes (%1)</translation>
+    </message>
+    <message>
+        <source>Technical log</source>
+        <translation>Journal technique</translation>
+    </message>
+    <message>
+        <source>No problems.</source>
+        <translation>Aucun problème.</translation>
+    </message>
+    <message>
+        <source>Nothing has happened yet.</source>
+        <translation>Rien pour le moment.</translation>
+    </message>
+    <message>
+        <source>Details</source>
+        <translation>Détails</translation>
+    </message>
+    <message>
+        <source>Shows this moment in the technical log.</source>
+        <translation>Montre ce moment dans le journal technique.</translation>
+    </message>
+    <message>
+        <source>The server</source>
+        <translation>Le serveur</translation>
+    </message>
+    <message>
+        <source>Connected to the server</source>
+        <translation>Connecté au serveur</translation>
+    </message>
+    <message>
+        <source>Connected to %1</source>
+        <translation>Connecté à %1</translation>
+    </message>
+    <message>
+        <source>%1 connected</source>
+        <translation>%1 s&apos;est connecté</translation>
+    </message>
+    <message>
+        <source>%1 disconnected</source>
+        <translation>%1 s&apos;est déconnecté</translation>
+    </message>
+    <message>
+        <source>%1 disconnected and came back %2 times</source>
+        <translation>%1 s&apos;est déconnecté et est revenu %2 fois</translation>
+    </message>
+    <message>
+        <source>%1 disconnected, then came back</source>
+        <translation>%1 s&apos;est déconnecté, puis est revenu</translation>
+    </message>
+    <message>
+        <source>%1 can&apos;t be reached</source>
+        <translation>%1 est injoignable</translation>
+    </message>
+    <message>
+        <source>%1 couldn&apos;t be reached</source>
+        <translation>%1 était injoignable</translation>
+    </message>
+    <message>
+        <source>%1 refused the connection</source>
+        <translation>%1 a refusé la connexion</translation>
+    </message>
+    <message>
+        <source>%1 is already connected</source>
+        <translation>%1 est déjà connecté</translation>
+    </message>
+    <message>
+        <source>A computer that isn&apos;t trusted was refused</source>
+        <translation>Un ordinateur non reconnu a été refusé</translation>
+    </message>
+    <message>
+        <source>%1 was refused</source>
+        <translation>%1 a été refusé</translation>
+    </message>
+    <message>
+        <source>%1 has a version that doesn&apos;t work with this one</source>
+        <translation>La version de %1 n&apos;est pas compatible avec celle-ci</translation>
+    </message>
+    <message>
+        <source>The connection to %1 is slow</source>
+        <translation>La connexion avec %1 est lente</translation>
+    </message>
+    <message>
+        <source>The connection to %1 was slow</source>
+        <translation>La connexion avec %1 a été lente</translation>
+    </message>
+    <message>
+        <source>The mouse stuttered %1 times</source>
+        <translation>La souris a saccadé %1 fois</translation>
+    </message>
+    <message>
+        <source>The mouse stuttered</source>
+        <translation>La souris a saccadé</translation>
+    </message>
+    <message>
+        <source>Copied %1 times on %2</source>
+        <translation>%1 copies faites sur %2</translation>
+    </message>
+    <message>
+        <source>Copied on %1</source>
+        <translation>Copie faite sur %1</translation>
+    </message>
+    <message>
+        <source>%1 pictures copied on %2</source>
+        <translation>%1 images copiées sur %2</translation>
+    </message>
+    <message>
+        <source>Picture copied on %1</source>
+        <translation>Image copiée sur %1</translation>
+    </message>
+    <message>
+        <source>Too large to be copied to the other computers</source>
+        <translation>Trop gros pour être copié sur les autres ordinateurs</translation>
+    </message>
+    <message>
+        <source>1 file sent from %1 to %2</source>
+        <translation>1 fichier envoyé de %1 à %2</translation>
+    </message>
+    <message>
+        <source>%1 files sent from %2 to %3</source>
+        <translation>%1 fichiers envoyés de %2 à %3</translation>
+    </message>
+    <message>
+        <source>1 file or folder received</source>
+        <translation>1 fichier ou dossier reçu</translation>
+    </message>
+    <message>
+        <source>%1 files or folders received</source>
+        <translation>%1 fichiers ou dossiers reçus</translation>
+    </message>
+    <message>
+        <source>The files couldn&apos;t be copied</source>
+        <translation>Les fichiers n&apos;ont pas pu être copiés</translation>
+    </message>
+    <message>
+        <source>The files couldn&apos;t be copied to %1</source>
+        <translation>Les fichiers n&apos;ont pas pu être copiés sur %1</translation>
+    </message>
+    <message>
+        <source>The files copied here couldn&apos;t be read</source>
+        <translation>Les fichiers copiés ici n&apos;ont pas pu être lus</translation>
+    </message>
+    <message>
+        <source>Sharing started</source>
+        <translation>Partage démarré</translation>
+    </message>
+    <message>
+        <source>Sharing restarted</source>
+        <translation>Partage redémarré</translation>
+    </message>
+    <message>
+        <source>Sharing stopped</source>
+        <translation>Partage arrêté</translation>
+    </message>
+    <message>
+        <source>The app was closed</source>
+        <translation>L&apos;application a été quittée</translation>
+    </message>
+    <message>
+        <source>Sharing couldn&apos;t start</source>
+        <translation>Le partage n&apos;a pas pu démarrer</translation>
+    </message>
+    <message>
+        <source>Installing version %1</source>
+        <translation>Installation de la version %1</translation>
+    </message>
+    <message>
+        <source>New version installed</source>
+        <translation>Nouvelle version installée</translation>
+    </message>
+    <message>
+        <source>Version %1 installed</source>
+        <translation>Version %1 installée</translation>
+    </message>
+    <message>
+        <source>The new version couldn&apos;t be installed</source>
+        <translation>La nouvelle version n&apos;a pas pu être installée</translation>
+    </message>
+    <message>
+        <source>Encrypted connection</source>
+        <translation>Connexion chiffrée</translation>
+    </message>
+    <message>
+        <source>Over %1</source>
+        <translation>En %1</translation>
+    </message>
+    <message>
+        <source>Away for %1</source>
+        <translation>Absent pendant %1</translation>
+    </message>
+    <message>
+        <source>Check that it&apos;s on, awake and on the same network. This computer keeps trying.</source>
+        <translation>Vérifiez qu&apos;il est allumé, pas en veille et sur le même réseau. Cet ordinateur continue d&apos;essayer.</translation>
+    </message>
+    <message>
+        <source>For %1</source>
+        <translation>Pendant %1</translation>
+    </message>
+    <message>
+        <source>It thinks this computer is still connected. If this lasts, another computer has the same name.</source>
+        <translation>Il croit que cet ordinateur est encore connecté. Si ça dure, un autre ordinateur porte le même nom.</translation>
+    </message>
+    <message>
+        <source>If this lasts, two computers have the same name.</source>
+        <translation>Si ça dure, deux ordinateurs portent le même nom.</translation>
+    </message>
+    <message>
+        <source>If it&apos;s one of yours, connect it again and accept its fingerprint.</source>
+        <translation>Si c&apos;est l&apos;un des vôtres, reconnectez-le et acceptez son empreinte.</translation>
+    </message>
+    <message>
+        <source>It isn&apos;t in the layout. Add it under Screens to let it in.</source>
+        <translation>Il n&apos;est pas dans la disposition. Ajoutez-le dans Écrans pour le laisser entrer.</translation>
+    </message>
+    <message>
+        <source>Install the same version on both computers.</source>
+        <translation>Installez la même version sur les deux ordinateurs.</translation>
+    </message>
+    <message>
+        <source>Messages take %1 ms to go there and back.</source>
+        <translation>Les messages mettent %1 ms pour faire l&apos;aller-retour.</translation>
+    </message>
+    <message>
+        <source>The network held it up, for %1 ms at worst. Wi-Fi is often the cause.</source>
+        <translation>Le réseau l&apos;a retenue, %1 ms au pire. Le Wi-Fi en est souvent la cause.</translation>
+    </message>
+    <message>
+        <source>This computer was busy, for %1 ms at worst.</source>
+        <translation>Cet ordinateur était occupé, %1 ms au pire.</translation>
+    </message>
+    <message>
+        <source>The limit is %1 MB. It can be raised under Copy and paste.</source>
+        <translation>La limite est de %1 Mo. Elle se change dans Copier-coller.</translation>
+    </message>
+    <message>
+        <source>%1 times</source>
+        <translation>%1 fois</translation>
+    </message>
+    <message>
+        <source>Copy them again. Details says what went wrong.</source>
+        <translation>Copiez-les à nouveau. Le bouton Détails montre la cause.</translation>
+    </message>
+    <message>
+        <source>This window didn&apos;t answer in time. Copy them again in half a minute.</source>
+        <translation>Cette fenêtre n&apos;a pas répondu à temps. Copiez-les à nouveau dans une demi-minute.</translation>
+    </message>
+    <message>
+        <source>Another app may be using the same port. Details says what went wrong.</source>
+        <translation>Une autre application utilise peut-être le même port. Le bouton Détails montre la cause.</translation>
+    </message>
+    <message>
+        <source>The app restarted by itself.</source>
+        <translation>L&apos;application a redémarré toute seule.</translation>
+    </message>
+    <message>
+        <source>Try again under Help and tools. Details says what went wrong.</source>
+        <translation>Réessayez dans Aide et outils. Le bouton Détails montre la cause.</translation>
+    </message>
+    <message>
+        <source>Today</source>
+        <translation>Aujourd&apos;hui</translation>
+    </message>
+    <message>
+        <source>Yesterday</source>
+        <translation>Hier</translation>
+    </message>
+    <message>
+        <source>1 second</source>
+        <translation>1 seconde</translation>
+    </message>
+    <message>
+        <source>%1 seconds</source>
+        <translation>%1 secondes</translation>
+    </message>
+    <message>
+        <source>1 minute</source>
+        <translation>1 minute</translation>
+    </message>
+    <message>
+        <source>%1 minutes</source>
+        <translation>%1 minutes</translation>
+    </message>
+    <message>
+        <source>%1 h %2 min</source>
+        <translation>%1 h %2 min</translation>
+    </message>
+    <message>
+        <source>%1 days</source>
+        <translation>%1 jours</translation>
     </message>
 </context>
 <context>
@@ -1612,7 +1924,7 @@ Installer ou mettre à jour le service %1 maintenant&#xa0;? Windows demandera un
     </message>
     <message>
         <source>Don&apos;t take &amp;foreground window (Windows only)</source>
-        <translation>Ne pas prendre la fenêtre au &amp;premier plan (Windows uniquement)</translation>
+        <translation type="vanished">Ne pas prendre la fenêtre au &amp;premier plan (Windows uniquement)</translation>
     </message>
     <message>
         <source>Enable clipboard sharing</source>
@@ -1786,6 +2098,10 @@ Activer ce réglage désactive la configuration graphique du serveur.</translati
     <message>
         <source>Clients with this app or Deskflow work with either. Choose Synergy for a client with Synergy 3, and Barrier for one with Barrier, Input Leap or Synergy 1.</source>
         <translation>Les clients qui ont cette application ou Deskflow marchent avec les deux. Choisis Synergy pour un client sous Synergy 3, et Barrier pour Barrier, Input Leap ou Synergy 1.</translation>
+    </message>
+    <message>
+        <source>Don&apos;t take &amp;foreground window</source>
+        <translation>Ne pas prendre la fenêtre au &amp;premier plan</translation>
     </message>
 </context>
 <context>

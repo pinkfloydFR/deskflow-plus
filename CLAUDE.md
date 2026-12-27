@@ -107,7 +107,7 @@ fichiers peuvent ne pas être recompilés, et l'appli garde l'ancienne interface
   dialogues existants, limités à une rubrique par `showOnly`, `showNetworkOnly` et `hideNetwork`), journal en page
   (`LogPage`). Couleurs, icônes et style dans `Theme.cpp` ; réglage `gui/theme` = `system`, `light` ou `dark`. Le titre
   donne la version et son état (`MainWindow::updateTitle`). `MainWindow.ui`, `LogDock` et l'onglet Ordinateurs n'existent
-  plus. Prévu ensuite : un journal lisible. Le zip contient enfin les traductions
+  plus. Le zip contient enfin les traductions
   de l'application (`deskflow_*.qm`) : jusque-là elle restait en anglais quelle que soit la langue.
 - **1.1.1** : les pages Application et Réseau ne se croient plus modifiées quand les mises à jour sont automatiques
   (`updateMode=always` manquait dans la liste d'une copie portable, et enregistrer l'effaçait). Page Copier-coller :
@@ -115,6 +115,15 @@ fichiers peuvent ne pas être recompilés, et l'appli garde l'ancienne interface
 - **1.2.0** : page « Aide et outils » (`widgets/ToolsPage`) à la place du menu, avec l'état des mises à jour et des fenêtres
   administrateur. Bulles d'explication sur les réglages, écrites dans les `.ui` et coupées à 340 px par `ToolTipWrapper`
   (`Theme.cpp`). Alignements : `theme::alignContents`. Nouveau README en français, images dans `docs/images`.
+- **1.3.0** : journal lisible. `ActivityLog` traduit les lignes du journal technique en événements (connexions, copies,
+  problèmes), `LogPage` les affiche ; il reconnaît le **texte exact** des lignes, donc changer un message du cœur demande
+  de l'adapter (tests : `ActivityLogTests`). Les lignes utiles sont passées en INFO. `FileTail` ne garde plus le journal
+  du service ouvert : sous Windows, cela empêchait son renommage à 1 Mo. Réglages sans effet masqués ou grisés.
+
+## Règle d'interface
+
+- Masquer ce qui ne fonctionne pas sous Windows (options X11, touche Meta...), griser ce qui est inactif (coins morts
+  quand leur taille est 0). Une option masquée mais déjà activée reste visible, pour pouvoir la couper.
 
 ## Points d'attention
 

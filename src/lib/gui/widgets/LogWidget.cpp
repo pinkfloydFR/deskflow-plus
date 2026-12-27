@@ -33,6 +33,24 @@ void LogWidget::appendLine(const QString &msg)
   m_textLog->appendPlainText(msg);
 }
 
+void LogWidget::appendLines(const QStringList &lines)
+{
+  m_textLog->appendPlainText(lines.join(QLatin1Char('\n')));
+}
+
+void LogWidget::showLine(const QString &line)
+{
+  auto found = m_textLog->document()->find(line, m_textLog->document()->characterCount() - 1, QTextDocument::FindBackward);
+  if (found.isNull())
+    return;
+  // the start of the line stays in view, with the line selected
+  const auto start = found.selectionStart();
+  found.setPosition(found.selectionEnd());
+  found.setPosition(start, QTextCursor::KeepAnchor);
+  m_textLog->setTextCursor(found);
+  m_textLog->centerCursor();
+}
+
 QString LogWidget::text() const
 {
   return m_textLog->toPlainText();

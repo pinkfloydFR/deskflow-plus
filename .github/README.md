@@ -100,8 +100,10 @@ téléchargement, et il suffit de décompresser le zip par-dessus l'ancien dossi
 | Une image ou un fichier n'arrive pas | Sa taille dépasse la limite de la page **Copier-coller** |
 | La souris saccade | Souvent le Wi-Fi, ou une grosse image en cours de copie |
 
-Pour y voir plus clair, passez le niveau du journal sur **Débogage** dans **Application**, onglet **Journaux**, refaites
-l'essai, puis lisez ou enregistrez la page **Journal**. Ce fichier contient le nom et l'adresse de vos ordinateurs :
+La page **Journal** raconte ce qui s'est passé : connexions, copies, mises à jour et problèmes, avec quoi faire.
+
+Pour aller plus loin, passez le niveau du journal sur **Débogage** dans **Application**, onglet **Journaux**, refaites
+l'essai, puis lisez son onglet **Journal technique** ou enregistrez-le. Ce fichier contient le nom et l'adresse de vos ordinateurs :
 relisez-le avant de le partager.
 
 ## Limites connues

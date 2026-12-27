@@ -633,7 +633,7 @@
              <bool>true</bool>
             </property>
             <property name="text">
-             <string>Don't take &amp;foreground window (Windows only)</string>
+             <string>Don't take &amp;foreground window</string>
             </property>
            </widget>
           </item>

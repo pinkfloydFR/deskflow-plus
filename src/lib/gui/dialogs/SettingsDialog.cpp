@@ -65,6 +65,10 @@ SettingsDialog::SettingsDialog(QWidget *parent, const ServerConfig &serverConfig
 
   updateText();
 
+  // the app always starts in the background
+  for (auto *widget : std::initializer_list<QWidget *>{ui->label_3, ui->rbShowOnStart, ui->rbAutoHide})
+    widget->hide();
+
   ui->lblUpdates->setVisible(updates::isSupported());
   ui->comboUpdates->setVisible(updates::isSupported());
   ui->btnCheckUpdates->setVisible(updates::isSupported());
@@ -632,8 +636,8 @@ void SettingsDialog::resetToDefault()
     ui->lineCommandExit->setText(Settings::defaultValue(Settings::Core::ComputerExitCommand).toString());
 
     const auto autoHide = Settings::defaultValue(Settings::Gui::Autohide).toBool();
-    ui->rbCloseToTray->setChecked(autoHide);
-    ui->rbExitOnClose->setChecked(!autoHide);
+    ui->rbAutoHide->setChecked(autoHide);
+    ui->rbShowOnStart->setChecked(!autoHide);
 
     const auto closeToTray = Settings::defaultValue(Settings::Gui::CloseToTray).toBool();
     ui->rbCloseToTray->setChecked(closeToTray);

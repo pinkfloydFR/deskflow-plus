@@ -189,7 +189,7 @@ void ClientApp::scheduleClientRestart(double retryTime)
 
 void ClientApp::handleClientConnected()
 {
-  LOG_DEBUG("connected to server");
+  LOG_INFO("connected to server");
   ipcSendConnectionState(deskflow::core::ConnectionState::Connected);
   rememberServerAddress();
   // Reset server index on successful connection
@@ -263,7 +263,7 @@ void ClientApp::handleClientRefused(const Event &e)
 void ClientApp::handleClientDisconnected()
 {
   m_retryCount = 0;
-  LOG_DEBUG("disconnected from server");
+  LOG_INFO("disconnected from server");
   ipcSendConnectionState(deskflow::core::ConnectionState::Disconnected);
   if (!m_suspended) {
     scheduleClientRestart(retryTime());

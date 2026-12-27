@@ -8,13 +8,17 @@
 #include "ComputerSettingsDialog.h"
 #include "ui_ComputerSettingsDialog.h"
 
+#include "common/PlatformInfo.h"
 #include "gui/Theme.h"
 #include "gui/config/Computer.h"
 #include "validators/AliasValidator.h"
 #include "validators/ComputerLineNameValidator.h"
 #include "validators/ValidationError.h"
 
+#include <QFormLayout>
+#include <QListView>
 #include <QMessageBox>
+#include <QStandardItemModel>
 
 #include <common/Settings.h>
 
@@ -66,12 +70,53 @@ ComputerSettingsDialog::ComputerSettingsDialog(QWidget *parent, Computer *comput
   ui->chkFixScrollLock->setChecked(m_computer->fix(ScrollLock));
   ui->chkFixXTest->setChecked(m_computer->fix(XTest));
 
+  hideUseless();
+  updateCorners();
+  connect(ui->sbSwitchCornerSize, &QSpinBox::valueChanged, this, &ComputerSettingsDialog::updateCorners);
+
   connect(ui->buttonBox, &QDialogButtonBox::accepted, this, &ComputerSettingsDialog::accept);
   connect(ui->buttonBox, &QDialogButtonBox::rejected, this, &ComputerSettingsDialog::reject);
   connect(ui->btnAddAlias, &QPushButton::clicked, this, &ComputerSettingsDialog::addAlias);
   connect(ui->btnRemoveAlias, &QPushButton::clicked, this, &ComputerSettingsDialog::removeAlias);
   connect(ui->lineAddAlias, &QLineEdit::textChanged, this, &ComputerSettingsDialog::checkNewAliasName);
   connect(ui->listAliases, &QListWidget::itemSelectionChanged, this, &ComputerSettingsDialog::aliasSelected);
+}
+
+void ComputerSettingsDialog::hideUseless()
+{
+  // the server's own keys are never replaced
+  if (m_computer->isServer()) {
+    ui->groupModifers->hide();
+    ui->layoutLeftSide->addStretch(1);
+  }
+
+  if (!deskflow::platform::isWindows())
+    return;
+
+  // one that's on stays in sight, so it can be turned off
+  ui->chkFixXTest->setVisible(ui->chkFixXTest->isChecked());
+  ui->chkWeakX11Focus->setVisible(ui->chkWeakX11Focus->isChecked());
+
+  // no keyboard has a Meta key on Windows, which only knows the Windows key, Super
+  const auto meta = static_cast<int>(KeyboardModifier::Meta);
+  if (ui->comboMeta->currentIndex() == meta)
+    ui->formLayout_2->setRowVisible(ui->comboMeta, false);
+  for (auto *combo : {ui->comboShift, ui->comboCtrl, ui->comboAlt, ui->comboSuper, ui->comboAltGr}) {
+    if (combo->currentIndex() == meta)
+      continue;
+    if (auto *list = qobject_cast<QListView *>(combo->view()))
+      list->setRowHidden(meta, true);
+    // the arrow keys and the wheel skip it too
+    if (auto *model = qobject_cast<QStandardItemModel *>(combo->model()))
+      model->item(meta)->setEnabled(false);
+  }
+}
+
+void ComputerSettingsDialog::updateCorners()
+{
+  const bool used = ui->sbSwitchCornerSize->value() > 0;
+  for (auto *corner : {ui->chkDeadTopLeft, ui->chkDeadTopRight, ui->chkDeadBottomLeft, ui->chkDeadBottomRight})
+    corner->setEnabled(used);
 }
 
 void ComputerSettingsDialog::accept()

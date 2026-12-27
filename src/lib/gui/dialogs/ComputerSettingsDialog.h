@@ -37,8 +37,12 @@ private Q_SLOTS:
   void removeAlias() const;
   void checkNewAliasName(const QString &text);
   void aliasSelected();
+  void updateCorners();
 
 private:
+  //! Hides what does nothing for this computer
+  void hideUseless();
+
   std::unique_ptr<Ui::ComputerSettingsDialog> ui;
   Computer *m_computer;
 };

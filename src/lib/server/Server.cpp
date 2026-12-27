@@ -281,7 +281,7 @@ void Server::adoptClient(BaseClientProxy *client)
     closeClient(client, kMsgEBusy);
     return;
   }
-  LOG_DEBUG("client \"%s\" has connected", getName(client).c_str());
+  LOG_INFO("client \"%s\" has connected", getName(client).c_str());
   ipcSendConnectionState(deskflow::core::ConnectionState::Connected);
   sendConnectedClientsIpc();
 
@@ -1599,7 +1599,11 @@ void Server::onClipboardChanged(const BaseClientProxy *sender, ClipboardID id, u
   }
 
   // got new data
-  LOG_INFO("computer \"%s\" updated clipboard %d", clipboard.m_clipboardOwner.c_str(), id);
+  // a clipboard without any format is only its count of them
+  LOG_INFO(
+      "computer \"%s\" updated clipboard %d%s", clipboard.m_clipboardOwner.c_str(), id,
+      data.size() <= sizeof(uint32_t) ? " (empty)" : ""
+  );
   clipboard.m_clipboardData = data;
 
   // tell all clients except the sender that the clipboard is dirty

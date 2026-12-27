@@ -95,6 +95,11 @@ const QMap<QString, QByteArray> &iconShapes()
       {QStringLiteral("shield-check"),
        R"(<path d="M9 2l6 2v4.5c0 3.5-2.4 6-6 7.5-3.6-1.5-6-4-6-7.5V4zM6.3 9l2 2 3.4-3.8"/>)"},
       {QStringLiteral("export"), R"(<path d="M9 11.5v-8M5.5 6.5L9 3l3.5 3.5M3 10.5V15h12v-4.5"/>)"},
+      {QStringLiteral("laptop"), R"(<rect x="3.5" y="3.5" width="11" height="8" rx="1"/><path d="M1.5 14.5h15"/>)"},
+      {QStringLiteral("file"), R"(<path d="M4 2h6.5L14 5.5V16H4zM10.5 2v3.5H14"/>)"},
+      {QStringLiteral("picture"),
+       R"(<rect x="2" y="3" width="14" height="12" rx="1"/><path d="M2 12.5l4-4 3.5 3.5 2.5-2.5 4 4"/><circle cx="11.5" cy="6.5" r="1"/>)"},
+      {QStringLiteral("power"), R"(<path d="M9 2v6.5M5.2 4.8a6 6 0 1 0 7.6 0"/>)"},
       {QStringLiteral("add"), R"(<path d="M9 3.5v11M3.5 9h11"/>)"},
   };
   return shapes;
@@ -283,6 +288,7 @@ QLabel[role="name"] { font-size: 18px; font-weight: 600; }
 QLabel[role="heading"] { font-size: 15px; font-weight: 600; }
 QLabel[role="note"] { color: @soft; font-size: 13px; }
 QLabel[role="label"] { color: @soft; }
+QLabel[role="day"] { color: @soft; font-weight: 600; padding: 14px 24px 6px 24px; border-bottom: 1px solid @line; }
 QLabel[tone="good"] { color: @good; font-weight: 600; }
 QLabel[tone="bad"] { color: @bad; font-weight: 600; }
 QLabel[tone="neutral"] { color: @soft; font-weight: 600; }
@@ -294,7 +300,8 @@ QWidget#canvas { background: @background; }
 QFrame#details { background: @panel; border: none; border-left: 1px solid @line; }
 QFrame#rule { background: @line; border: none; max-height: 1px; min-height: 1px; }
 QFrame#advice { background: @badBackground; border: 1px solid @bad; border-radius: 6px; }
-QFrame[role="row"] { border: none; border-bottom: 1px solid @line; }
+QFrame[role="row"], QFrame[role="problem"] { border: none; border-bottom: 1px solid @line; }
+QFrame[role="problem"] { background: @badBackground; }
 QFrame#footer { border: none; border-top: 1px solid @line; }
 QStatusBar { background: @panel; border-top: 1px solid @line; min-height: 36px; }
 QStatusBar::item { border: none; }

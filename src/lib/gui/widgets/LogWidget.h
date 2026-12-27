@@ -18,7 +18,10 @@ class LogWidget : public QWidget
 public:
   explicit LogWidget(QWidget *parent = nullptr);
   void appendLine(const QString &msg);
+  void appendLines(const QStringList &lines);
   QString text() const;
+  //! Goes to the last place where \p line was logged
+  void showLine(const QString &line);
   void findNext(const QString &text);
   void findPrevious(const QString &text);
 

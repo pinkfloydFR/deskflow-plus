@@ -93,6 +93,8 @@ public:
 Q_SIGNALS:
   void error(deskflow::gui::CoreProcess::Error error);
   void logLine(const QString &line);
+  //! What the background service wrote before this app was opened
+  void logHistory(const QStringList &lines);
   void connectionStateChanged(deskflow::core::ConnectionState state);
   void processStateChanged(deskflow::core::ProcessState state);
   void secureSocket(bool enabled);
