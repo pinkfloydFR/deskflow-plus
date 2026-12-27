@@ -16,6 +16,9 @@
   <layout class="QVBoxLayout" name="_2">
    <item>
     <widget class="QGroupBox" name="groupComputerName">
+     <property name="toolTip">
+      <string>The name the server knows this computer by. For a client, it has to be the name set on that computer.</string>
+     </property>
      <property name="sizePolicy">
       <sizepolicy hsizetype="Preferred" vsizetype="Maximum">
        <horstretch>0</horstretch>
@@ -90,12 +93,22 @@
       <layout class="QVBoxLayout" name="layoutLeftSide">
        <item>
         <widget class="QGroupBox" name="groupModifers">
+         <property name="toolTip">
+          <string>What the server's key does on this computer. For example, choosing Alt next to Ctrl makes Ctrl act as Alt here.
+
+Only for a client. It changes nothing on the server.</string>
+         </property>
          <property name="title">
           <string>Modifier Keys</string>
          </property>
          <layout class="QFormLayout" name="formLayout_2">
           <item row="0" column="0">
            <widget class="QLabel" name="label_5">
+            <property name="toolTip">
+             <string>Meta is a key that ordinary PC keyboards don't have. The Windows key is Super, below.
+
+Only for a client. It changes nothing on the server.</string>
+            </property>
             <property name="maximumSize">
              <size>
               <width>40</width>
@@ -122,6 +135,11 @@
           </item>
           <item row="6" column="0">
            <widget class="QLabel" name="label_6">
+            <property name="toolTip">
+             <string>Super is the Windows key, or Command on a Mac. Pick what it does on this computer.
+
+Only for a client. It changes nothing on the server.</string>
+            </property>
             <property name="text">
              <string>S&amp;uper</string>
             </property>
@@ -142,6 +160,11 @@
           </item>
           <item row="0" column="1">
            <widget class="QComboBox" name="comboMeta">
+            <property name="toolTip">
+             <string>Meta is a key that ordinary PC keyboards don't have. The Windows key is Super, below.
+
+Only for a client. It changes nothing on the server.</string>
+            </property>
             <property name="currentIndex">
              <number>3</number>
             </property>
@@ -184,6 +207,11 @@
           </item>
           <item row="2" column="1">
            <widget class="QComboBox" name="comboShift">
+            <property name="toolTip">
+             <string>What the server's key does on this computer. For example, choosing Alt next to Ctrl makes Ctrl act as Alt here.
+
+Only for a client. It changes nothing on the server.</string>
+            </property>
             <item>
              <property name="text">
               <string>Shift</string>
@@ -239,6 +267,11 @@
           </item>
           <item row="9" column="1">
            <widget class="QComboBox" name="comboAlt">
+            <property name="toolTip">
+             <string>What the server's key does on this computer. For example, choosing Alt next to Ctrl makes Ctrl act as Alt here.
+
+Only for a client. It changes nothing on the server.</string>
+            </property>
             <property name="currentIndex">
              <number>2</number>
             </property>
@@ -281,6 +314,11 @@
           </item>
           <item row="6" column="1">
            <widget class="QComboBox" name="comboSuper">
+            <property name="toolTip">
+             <string>Super is the Windows key, or Command on a Mac. Pick what it does on this computer.
+
+Only for a client. It changes nothing on the server.</string>
+            </property>
             <property name="currentIndex">
              <number>4</number>
             </property>
@@ -323,6 +361,11 @@
           </item>
           <item row="4" column="1">
            <widget class="QComboBox" name="comboCtrl">
+            <property name="toolTip">
+             <string>What the server's key does on this computer. For example, choosing Alt next to Ctrl makes Ctrl act as Alt here.
+
+Only for a client. It changes nothing on the server.</string>
+            </property>
             <property name="currentIndex">
              <number>1</number>
             </property>
@@ -375,6 +418,11 @@
           </item>
           <item row="8" column="1">
            <widget class="QComboBox" name="comboAltGr">
+            <property name="toolTip">
+             <string>What the server's key does on this computer. For example, choosing Alt next to Ctrl makes Ctrl act as Alt here.
+
+Only for a client. It changes nothing on the server.</string>
+            </property>
             <property name="currentIndex">
              <number>5</number>
             </property>
@@ -420,6 +468,11 @@
        </item>
        <item>
         <widget class="QGroupBox" name="groupDeadCorners">
+         <property name="toolTip">
+          <string>The mouse can't cross to another computer from this corner. Handy to reach a close button or the Start button without leaving.
+
+Only works with a corner size above 0.</string>
+         </property>
          <property name="title">
           <string>Dead Corners</string>
          </property>
@@ -434,14 +487,16 @@
            <layout class="QHBoxLayout" name="layoutDeadCornersTop">
             <item>
              <widget class="QCheckBox" name="chkDeadTopLeft">
+              <property name="toolTip">
+               <string>The mouse can't cross to another computer from this corner. Handy to reach a close button or the Start button without leaving.
+
+Only works with a corner size above 0.</string>
+              </property>
               <property name="minimumSize">
                <size>
                 <width>0</width>
                 <height>0</height>
                </size>
-              </property>
-              <property name="toolTip">
-               <string>Top Left</string>
               </property>
               <property name="autoRepeatInterval">
                <number>100</number>
@@ -450,14 +505,16 @@
             </item>
             <item>
              <widget class="QCheckBox" name="chkDeadTopRight">
+              <property name="toolTip">
+               <string>The mouse can't cross to another computer from this corner. Handy to reach a close button or the Start button without leaving.
+
+Only works with a corner size above 0.</string>
+              </property>
               <property name="minimumSize">
                <size>
                 <width>0</width>
                 <height>0</height>
                </size>
-              </property>
-              <property name="toolTip">
-               <string>Top Right</string>
               </property>
               <property name="layoutDirection">
                <enum>Qt::LayoutDirection::RightToLeft</enum>
@@ -470,8 +527,11 @@
            <layout class="QHBoxLayout" name="layoutCornerSize">
             <item>
              <widget class="QLabel" name="label">
+              <property name="toolTip">
+               <string>How far from the corner the mouse is held back, in pixels. At 0, the checked corners do nothing.</string>
+              </property>
               <property name="sizePolicy">
-               <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
+               <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
                 <horstretch>0</horstretch>
                 <verstretch>0</verstretch>
                </sizepolicy>
@@ -486,6 +546,9 @@
             </item>
             <item>
              <widget class="QSpinBox" name="sbSwitchCornerSize">
+              <property name="toolTip">
+               <string>How far from the corner the mouse is held back, in pixels. At 0, the checked corners do nothing.</string>
+              </property>
               <property name="sizePolicy">
                <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
                 <horstretch>0</horstretch>
@@ -494,7 +557,7 @@
               </property>
               <property name="minimumSize">
                <size>
-                <width>70</width>
+                <width>60</width>
                 <height>0</height>
                </size>
               </property>
@@ -506,27 +569,31 @@
            <layout class="QHBoxLayout" name="layoutDeadCornersBottom">
             <item>
              <widget class="QCheckBox" name="chkDeadBottomLeft">
+              <property name="toolTip">
+               <string>The mouse can't cross to another computer from this corner. Handy to reach a close button or the Start button without leaving.
+
+Only works with a corner size above 0.</string>
+              </property>
               <property name="minimumSize">
                <size>
                 <width>0</width>
                 <height>0</height>
                </size>
-              </property>
-              <property name="toolTip">
-               <string>Bottom Left</string>
               </property>
              </widget>
             </item>
             <item>
              <widget class="QCheckBox" name="chkDeadBottomRight">
+              <property name="toolTip">
+               <string>The mouse can't cross to another computer from this corner. Handy to reach a close button or the Start button without leaving.
+
+Only works with a corner size above 0.</string>
+              </property>
               <property name="minimumSize">
                <size>
                 <width>0</width>
                 <height>0</height>
                </size>
-              </property>
-              <property name="toolTip">
-               <string>Bottom Right</string>
               </property>
               <property name="layoutDirection">
                <enum>Qt::LayoutDirection::RightToLeft</enum>
@@ -544,12 +611,20 @@
       <layout class="QVBoxLayout" name="layoutRightSide">
        <item>
         <widget class="QGroupBox" name="groupFixes">
+         <property name="toolTip">
+          <string>Workarounds for particular problems. If everything works, leave them all off.</string>
+         </property>
          <property name="title">
           <string>Fixes</string>
          </property>
          <layout class="QVBoxLayout" name="verticalLayout_3">
           <item>
            <widget class="QCheckBox" name="chkFixScrollLock">
+            <property name="toolTip">
+             <string>Check this only if this key works every other time on this computer. Some keyboards signal it differently from the other keys.
+
+Otherwise leave it off.</string>
+            </property>
             <property name="sizePolicy">
              <sizepolicy hsizetype="Minimum" vsizetype="Preferred">
               <horstretch>0</horstretch>
@@ -563,6 +638,11 @@
           </item>
           <item>
            <widget class="QCheckBox" name="chkFixCapsLock">
+            <property name="toolTip">
+             <string>Check this only if this key works every other time on this computer. Some keyboards signal it differently from the other keys.
+
+Otherwise leave it off.</string>
+            </property>
             <property name="sizePolicy">
              <sizepolicy hsizetype="Minimum" vsizetype="Preferred">
               <horstretch>0</horstretch>
@@ -576,6 +656,11 @@
           </item>
           <item>
            <widget class="QCheckBox" name="chkFixNumLock">
+            <property name="toolTip">
+             <string>Check this only if this key works every other time on this computer. Some keyboards signal it differently from the other keys.
+
+Otherwise leave it off.</string>
+            </property>
             <property name="sizePolicy">
              <sizepolicy hsizetype="Minimum" vsizetype="Preferred">
               <horstretch>0</horstretch>
@@ -589,6 +674,9 @@
           </item>
           <item>
            <widget class="QCheckBox" name="chkFixXTest">
+            <property name="toolTip">
+             <string>Linux only (X11), nothing changes on Windows. Check this if this computer has several monitors and the mouse lands on the wrong one.</string>
+            </property>
             <property name="sizePolicy">
              <sizepolicy hsizetype="Minimum" vsizetype="Preferred">
               <horstretch>0</horstretch>
@@ -606,7 +694,7 @@
           <item>
            <widget class="QCheckBox" name="chkWeakX11Focus">
             <property name="toolTip">
-             <string>X11 computers Only, When enabled the client will not give focus to its focused window as soon as the client is switched to. This can help prevent unwanted focus stealing with some X11 setups.</string>
+             <string>Linux only (X11), nothing changes on Windows. When the mouse arrives, the window that was in use isn't brought back to the keyboard. Check this if a window takes the keyboard when it shouldn't.</string>
             </property>
             <property name="text">
              <string>Weaken X11 Focus</string>
@@ -618,6 +706,9 @@
        </item>
        <item>
         <widget class="QGroupBox" name="groupAliases">
+         <property name="toolTip">
+          <string>Other names this computer is known by. Add one if it connects under a different name than the one above and the server refuses it.</string>
+         </property>
          <property name="sizePolicy">
           <sizepolicy hsizetype="Preferred" vsizetype="Expanding">
            <horstretch>0</horstretch>

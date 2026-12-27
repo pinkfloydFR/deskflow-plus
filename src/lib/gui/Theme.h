@@ -57,6 +57,10 @@ const Colors &colors();
 //! Sets a property the style sheet goes by, and restyles the widget if that changed it
 void setStyleProperty(QWidget *widget, const char *name, const QString &value);
 
+//! Lines up what's in the tabs and groups of \p dialog with their titles, and what goes with a checkable group
+//! with that group's text
+void alignContents(QWidget *dialog);
+
 //! One of the app's line icons, drawn in \p color, and in \p checkedColor when its button is checked
 QIcon icon(const QString &name, const QColor &color, const QColor &checkedColor = QColor());
 

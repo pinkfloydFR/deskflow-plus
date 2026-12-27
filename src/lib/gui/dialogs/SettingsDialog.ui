@@ -46,24 +46,17 @@
         <number>12</number>
        </property>
        <item>
-        <spacer name="verticalSpacer_6">
-         <property name="orientation">
-          <enum>Qt::Orientation::Vertical</enum>
+        <layout class="QGridLayout" name="layoutGeneral" columnstretch="0,0,0,1">
+         <property name="horizontalSpacing">
+          <number>16</number>
          </property>
-         <property name="sizeHint" stdset="0">
-          <size>
-           <width>20</width>
-           <height>0</height>
-          </size>
+         <property name="verticalSpacing">
+          <number>9</number>
          </property>
-        </spacer>
-       </item>
-       <item>
-        <layout class="QHBoxLayout" name="horizontalLayout_3">
-         <item>
+         <item row="0" column="0">
           <widget class="QLabel" name="lblLanguage">
            <property name="sizePolicy">
-            <sizepolicy hsizetype="Maximum" vsizetype="Preferred">
+            <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
              <horstretch>0</horstretch>
              <verstretch>0</verstretch>
             </sizepolicy>
@@ -73,17 +66,13 @@
            </property>
           </widget>
          </item>
-         <item>
+         <item row="0" column="1">
           <widget class="QComboBox" name="comboLanguage"/>
          </item>
-        </layout>
-       </item>
-       <item>
-        <layout class="QHBoxLayout" name="layoutTheme">
-         <item>
+         <item row="1" column="0">
           <widget class="QLabel" name="lblTheme">
            <property name="sizePolicy">
-            <sizepolicy hsizetype="Maximum" vsizetype="Preferred">
+            <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
              <horstretch>0</horstretch>
              <verstretch>0</verstretch>
             </sizepolicy>
@@ -96,17 +85,37 @@
            </property>
           </widget>
          </item>
-         <item>
+         <item row="1" column="1">
           <widget class="QComboBox" name="comboTheme"/>
          </item>
-        </layout>
-       </item>
-       <item>
-        <layout class="QHBoxLayout" name="layoutUpdates">
-         <item>
+         <item row="2" column="0">
+          <widget class="QLabel" name="lblTrayIconStyle">
+           <property name="text">
+            <string>Tray icon style</string>
+           </property>
+          </widget>
+         </item>
+         <item row="2" column="1">
+          <widget class="QRadioButton" name="rbIconMono">
+           <property name="text">
+            <string>Monocolor</string>
+           </property>
+          </widget>
+         </item>
+         <item row="3" column="1">
+          <widget class="QRadioButton" name="rbIconColorful">
+           <property name="text">
+            <string>Colorful</string>
+           </property>
+          </widget>
+         </item>
+         <item row="4" column="0">
           <widget class="QLabel" name="lblUpdates">
+           <property name="toolTip">
+            <string>What happens when a new version is out: ask first, install it, or never look.</string>
+           </property>
            <property name="sizePolicy">
-            <sizepolicy hsizetype="Maximum" vsizetype="Preferred">
+            <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
              <horstretch>0</horstretch>
              <verstretch>0</verstretch>
             </sizepolicy>
@@ -119,59 +128,41 @@
            </property>
           </widget>
          </item>
-         <item>
-          <widget class="QComboBox" name="comboUpdates"/>
+         <item row="4" column="1">
+          <widget class="QComboBox" name="comboUpdates">
+           <property name="toolTip">
+            <string>What happens when a new version is out: ask first, install it, or never look.</string>
+           </property>
+          </widget>
          </item>
-         <item>
+         <item row="4" column="2">
           <widget class="QPushButton" name="btnCheckUpdates">
            <property name="text">
             <string>Check now</string>
            </property>
           </widget>
          </item>
+         <item row="5" column="1" colspan="2">
+          <widget class="QCheckBox" name="cbUpdateTestBuilds">
+           <property name="toolTip">
+            <string>Test builds have the newest fixes and features, and haven't been tried as much</string>
+           </property>
+           <property name="text">
+            <string>Include test builds</string>
+           </property>
+          </widget>
+         </item>
         </layout>
        </item>
        <item>
-        <widget class="QCheckBox" name="cbUpdateTestBuilds">
-         <property name="toolTip">
-          <string>Test builds have the newest fixes and features, and haven't been tried as much</string>
-         </property>
-         <property name="text">
-          <string>Include test builds</string>
-         </property>
-        </widget>
-       </item>
-       <item>
         <widget class="QCheckBox" name="cbPreventSleep">
+         <property name="toolTip">
+          <string>While sharing is on, this computer stays awake even if nobody uses it.</string>
+         </property>
          <property name="text">
           <string>Prevent this computer from going to sleep</string>
          </property>
         </widget>
-       </item>
-       <item>
-        <layout class="QFormLayout" name="formLayout">
-         <item row="1" column="1">
-          <widget class="QRadioButton" name="rbIconColorful">
-           <property name="text">
-            <string>Colorful</string>
-           </property>
-          </widget>
-         </item>
-         <item row="0" column="1">
-          <widget class="QRadioButton" name="rbIconMono">
-           <property name="text">
-            <string>Monocolor</string>
-           </property>
-          </widget>
-         </item>
-         <item row="0" column="0">
-          <widget class="QLabel" name="lblTrayIconStyle">
-           <property name="text">
-            <string>Tray icon style</string>
-           </property>
-          </widget>
-         </item>
-        </layout>
        </item>
        <item>
         <spacer name="verticalSpacer_3">
@@ -209,78 +200,83 @@
         <number>12</number>
        </property>
        <item>
-        <spacer name="verticalSpacer_7">
-         <property name="orientation">
-          <enum>Qt::Orientation::Vertical</enum>
+        <layout class="QGridLayout" name="layoutWindow" columnstretch="0,0,1">
+         <property name="horizontalSpacing">
+          <number>16</number>
          </property>
-         <property name="sizeHint" stdset="0">
-          <size>
-           <width>20</width>
-           <height>0</height>
-          </size>
-         </property>
-        </spacer>
-       </item>
-       <item>
-        <layout class="QFormLayout" name="formLayout_2">
-         <property name="labelAlignment">
-          <set>Qt::AlignmentFlag::AlignRight|Qt::AlignmentFlag::AlignTrailing|Qt::AlignmentFlag::AlignVCenter</set>
+         <property name="verticalSpacing">
+          <number>9</number>
          </property>
          <item row="0" column="0">
           <widget class="QLabel" name="label_3">
+           <property name="toolTip">
+            <string>This app always starts in the background, by the clock, whatever is chosen here.</string>
+           </property>
            <property name="text">
             <string>When the application starts</string>
            </property>
           </widget>
          </item>
          <item row="0" column="1">
-          <widget class="QWidget" name="widget" native="true">
-           <layout class="QVBoxLayout" name="verticalLayout_2">
-            <item>
-             <widget class="QRadioButton" name="rbShowOnStart">
-              <property name="text">
-               <string>Show the main window</string>
-              </property>
-             </widget>
-            </item>
-            <item>
-             <widget class="QRadioButton" name="rbAutoHide">
-              <property name="text">
-               <string>Send to background</string>
-              </property>
-             </widget>
-            </item>
-           </layout>
-          </widget>
-         </item>
-         <item row="1" column="0">
-          <widget class="QLabel" name="label">
+          <widget class="QRadioButton" name="rbShowOnStart">
+           <property name="toolTip">
+            <string>This app always starts in the background, by the clock, whatever is chosen here.</string>
+           </property>
            <property name="text">
-            <string>When the main window is closed</string>
+            <string>Show the main window</string>
            </property>
-           <property name="alignment">
-            <set>Qt::AlignmentFlag::AlignRight|Qt::AlignmentFlag::AlignTrailing|Qt::AlignmentFlag::AlignVCenter</set>
-           </property>
+           <attribute name="buttonGroup">
+            <string notr="true">groupOnStart</string>
+           </attribute>
           </widget>
          </item>
          <item row="1" column="1">
-          <widget class="QWidget" name="widget_2" native="true">
-           <layout class="QVBoxLayout" name="verticalLayout_13">
-            <item>
-             <widget class="QRadioButton" name="rbExitOnClose">
-              <property name="text">
-               <string>Exit</string>
-              </property>
-             </widget>
-            </item>
-            <item>
-             <widget class="QRadioButton" name="rbCloseToTray">
-              <property name="text">
-               <string>Send to background</string>
-              </property>
-             </widget>
-            </item>
-           </layout>
+          <widget class="QRadioButton" name="rbAutoHide">
+           <property name="toolTip">
+            <string>This app always starts in the background, by the clock, whatever is chosen here.</string>
+           </property>
+           <property name="text">
+            <string>Send to background</string>
+           </property>
+           <attribute name="buttonGroup">
+            <string notr="true">groupOnStart</string>
+           </attribute>
+          </widget>
+         </item>
+         <item row="2" column="0">
+          <widget class="QLabel" name="label">
+           <property name="toolTip">
+            <string>In the background, sharing goes on and the icon stays by the clock. Exit stops sharing.</string>
+           </property>
+           <property name="text">
+            <string>When the main window is closed</string>
+           </property>
+          </widget>
+         </item>
+         <item row="2" column="1">
+          <widget class="QRadioButton" name="rbExitOnClose">
+           <property name="toolTip">
+            <string>In the background, sharing goes on and the icon stays by the clock. Exit stops sharing.</string>
+           </property>
+           <property name="text">
+            <string>Exit</string>
+           </property>
+           <attribute name="buttonGroup">
+            <string notr="true">groupOnClose</string>
+           </attribute>
+          </widget>
+         </item>
+         <item row="3" column="1">
+          <widget class="QRadioButton" name="rbCloseToTray">
+           <property name="toolTip">
+            <string>In the background, sharing goes on and the icon stays by the clock. Exit stops sharing.</string>
+           </property>
+           <property name="text">
+            <string>Send to background</string>
+           </property>
+           <attribute name="buttonGroup">
+            <string notr="true">groupOnClose</string>
+           </attribute>
           </widget>
          </item>
         </layout>
@@ -331,22 +327,15 @@
         <number>12</number>
        </property>
        <item>
-        <spacer name="verticalSpacer_8">
-         <property name="orientation">
-          <enum>Qt::Orientation::Vertical</enum>
-         </property>
-         <property name="sizeHint" stdset="0">
-          <size>
-           <width>20</width>
-           <height>0</height>
-          </size>
-         </property>
-        </spacer>
-       </item>
-       <item>
         <layout class="QHBoxLayout" name="horizontalLayout_4">
+         <property name="spacing">
+          <number>16</number>
+         </property>
          <item>
           <widget class="QLabel" name="lblLogLevel">
+           <property name="toolTip">
+            <string>How much detail goes in the log. Info is enough day to day, and Debug helps to look into a problem.</string>
+           </property>
            <property name="sizePolicy">
             <sizepolicy hsizetype="Maximum" vsizetype="Fixed">
              <horstretch>0</horstretch>
@@ -359,7 +348,24 @@
           </widget>
          </item>
          <item>
-          <widget class="QComboBox" name="comboLogLevel"/>
+          <widget class="QComboBox" name="comboLogLevel">
+           <property name="toolTip">
+            <string>How much detail goes in the log. Info is enough day to day, and Debug helps to look into a problem.</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <spacer name="spacerLogLevel">
+           <property name="orientation">
+            <enum>Qt::Orientation::Horizontal</enum>
+           </property>
+           <property name="sizeHint" stdset="0">
+            <size>
+             <width>40</width>
+             <height>20</height>
+            </size>
+           </property>
+          </spacer>
          </item>
         </layout>
        </item>
@@ -375,6 +381,9 @@
        </item>
        <item>
         <widget class="QGroupBox" name="groupLogToFile">
+         <property name="toolTip">
+          <string>Also writes the log to this file, to keep it after the app is closed.</string>
+         </property>
          <property name="title">
           <string>Log to file</string>
          </property>
@@ -475,6 +484,9 @@
        </item>
        <item>
         <widget class="QCheckBox" name="cbGuiDebug">
+         <property name="toolTip">
+          <string>Also logs what the window itself does. Only useful for a bug report.</string>
+         </property>
          <property name="text">
           <string>Enable GUI debug messages</string>
          </property>
@@ -516,24 +528,20 @@
         <number>12</number>
        </property>
        <item>
-        <spacer name="verticalSpacer_9">
-         <property name="orientation">
-          <enum>Qt::Orientation::Vertical</enum>
+        <layout class="QGridLayout" name="layoutAddress" columnstretch="0,0,1">
+         <property name="horizontalSpacing">
+          <number>16</number>
          </property>
-         <property name="sizeHint" stdset="0">
-          <size>
-           <width>20</width>
-           <height>0</height>
-          </size>
+         <property name="verticalSpacing">
+          <number>9</number>
          </property>
-        </spacer>
-       </item>
-       <item>
-        <layout class="QHBoxLayout" name="horizontalLayout">
-         <item>
+         <item row="0" column="0">
           <widget class="QLabel" name="lblNetworkIp">
+           <property name="toolTip">
+            <string>The network this computer is reached through. Only needs changing if it's on several networks and the others can't find it.</string>
+           </property>
            <property name="sizePolicy">
-            <sizepolicy hsizetype="Maximum" vsizetype="Fixed">
+            <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
              <horstretch>0</horstretch>
              <verstretch>0</verstretch>
             </sizepolicy>
@@ -543,8 +551,11 @@
            </property>
           </widget>
          </item>
-         <item>
+         <item row="0" column="1">
           <widget class="QComboBox" name="comboInterface">
+           <property name="toolTip">
+            <string>The network this computer is reached through. Only needs changing if it's on several networks and the others can't find it.</string>
+           </property>
            <property name="sizePolicy">
             <sizepolicy hsizetype="Maximum" vsizetype="Fixed">
              <horstretch>0</horstretch>
@@ -558,30 +569,13 @@
            </item>
           </widget>
          </item>
-         <item>
-          <spacer name="horizontalSpacer">
-           <property name="orientation">
-            <enum>Qt::Orientation::Horizontal</enum>
-           </property>
-           <property name="sizeType">
-            <enum>QSizePolicy::Policy::Expanding</enum>
-           </property>
-           <property name="sizeHint" stdset="0">
-            <size>
-             <width>25</width>
-             <height>20</height>
-            </size>
-           </property>
-          </spacer>
-         </item>
-        </layout>
-       </item>
-       <item>
-        <layout class="QHBoxLayout" name="horizontalLayout_6">
-         <item>
+         <item row="1" column="0">
           <widget class="QLabel" name="lblPort">
+           <property name="toolTip">
+            <string>Has to be the same on every computer. Only change it if another app already uses this one.</string>
+           </property>
            <property name="sizePolicy">
-            <sizepolicy hsizetype="Maximum" vsizetype="Fixed">
+            <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
              <horstretch>0</horstretch>
              <verstretch>0</verstretch>
             </sizepolicy>
@@ -591,8 +585,11 @@
            </property>
           </widget>
          </item>
-         <item>
+         <item row="1" column="1">
           <widget class="QSpinBox" name="sbPort">
+           <property name="toolTip">
+            <string>Has to be the same on every computer. Only change it if another app already uses this one.</string>
+           </property>
            <property name="enabled">
             <bool>true</bool>
            </property>
@@ -610,23 +607,13 @@
            </property>
           </widget>
          </item>
-         <item>
-          <spacer name="horizontalSpacer_3">
-           <property name="orientation">
-            <enum>Qt::Orientation::Horizontal</enum>
-           </property>
-           <property name="sizeHint" stdset="0">
-            <size>
-             <width>40</width>
-             <height>20</height>
-            </size>
-           </property>
-          </spacer>
-         </item>
         </layout>
        </item>
        <item>
         <widget class="QGroupBox" name="groupSecurity">
+         <property name="toolTip">
+          <string>Encrypts everything sent between the computers, including what you type. Has to be the same on every computer, or they won't connect.</string>
+         </property>
          <property name="sizePolicy">
           <sizepolicy hsizetype="Preferred" vsizetype="Maximum">
            <horstretch>0</horstretch>
@@ -644,76 +631,67 @@
          </property>
          <layout class="QVBoxLayout" name="_11">
           <item>
-           <widget class="QWidget" name="widgetTlsCert" native="true">
-            <layout class="QHBoxLayout" name="_12">
-             <property name="leftMargin">
-              <number>0</number>
-             </property>
-             <property name="topMargin">
-              <number>0</number>
-             </property>
-             <property name="rightMargin">
-              <number>0</number>
-             </property>
-             <property name="bottomMargin">
-              <number>0</number>
-             </property>
-             <item>
-              <widget class="QLabel" name="lblTlsCertInfo">
-               <property name="text">
-                <string notr="true"/>
-               </property>
-              </widget>
-             </item>
-             <item>
-              <widget class="QLabel" name="lblTlsCert">
-               <property name="sizePolicy">
-                <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
-                 <horstretch>0</horstretch>
-                 <verstretch>0</verstretch>
-                </sizepolicy>
-               </property>
-               <property name="text">
-                <string>Certificate</string>
-               </property>
-              </widget>
-             </item>
-             <item>
-              <widget class="QLineEdit" name="lineTlsCertPath">
-               <property name="minimumSize">
-                <size>
-                 <width>0</width>
-                 <height>0</height>
-                </size>
-               </property>
-              </widget>
-             </item>
-             <item>
-              <widget class="QPushButton" name="btnTlsCertPath">
-               <property name="cursor">
-                <cursorShape>PointingHandCursor</cursorShape>
-               </property>
-               <property name="text">
-                <string/>
-               </property>
-               <property name="icon">
-                <iconset theme="QIcon::ThemeIcon::DocumentOpen"/>
-               </property>
-               <property name="flat">
-                <bool>true</bool>
-               </property>
-              </widget>
-             </item>
-            </layout>
-           </widget>
-          </item>
-          <item>
-           <layout class="QHBoxLayout" name="horizontalLayout_5">
-            <property name="topMargin">
-             <number>0</number>
+           <layout class="QGridLayout" name="layoutCertificate" columnstretch="0,1,0,0">
+            <property name="horizontalSpacing">
+             <number>16</number>
             </property>
-            <item>
+            <item row="0" column="0">
+             <widget class="QLabel" name="lblTlsCert">
+              <property name="toolTip">
+               <string>The file that identifies this computer to the others. Made by itself, no need to change it.</string>
+              </property>
+              <property name="sizePolicy">
+               <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
+                <horstretch>0</horstretch>
+                <verstretch>0</verstretch>
+               </sizepolicy>
+              </property>
+              <property name="text">
+               <string>Certificate</string>
+              </property>
+             </widget>
+            </item>
+            <item row="0" column="1">
+             <widget class="QLineEdit" name="lineTlsCertPath">
+              <property name="toolTip">
+               <string>The file that identifies this computer to the others. Made by itself, no need to change it.</string>
+              </property>
+              <property name="minimumSize">
+               <size>
+                <width>0</width>
+                <height>0</height>
+               </size>
+              </property>
+             </widget>
+            </item>
+            <item row="0" column="2">
+             <widget class="QLabel" name="lblTlsCertInfo">
+              <property name="text">
+               <string notr="true"/>
+              </property>
+             </widget>
+            </item>
+            <item row="0" column="3">
+             <widget class="QPushButton" name="btnTlsCertPath">
+              <property name="cursor">
+               <cursorShape>PointingHandCursor</cursorShape>
+              </property>
+              <property name="text">
+               <string/>
+              </property>
+              <property name="icon">
+               <iconset theme="QIcon::ThemeIcon::DocumentOpen"/>
+              </property>
+              <property name="flat">
+               <bool>true</bool>
+              </property>
+             </widget>
+            </item>
+            <item row="1" column="0">
              <widget class="QLabel" name="lblTlsKeyLength">
+              <property name="toolTip">
+               <string>A longer key is harder to break, and 2048 is enough at home. Changing it makes a new certificate, which the other computers have to accept again.</string>
+              </property>
               <property name="sizePolicy">
                <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
                 <horstretch>0</horstretch>
@@ -725,47 +703,60 @@
               </property>
              </widget>
             </item>
-            <item>
-             <widget class="QComboBox" name="comboTlsKeyLength">
+            <item row="1" column="1" colspan="3">
+             <layout class="QHBoxLayout" name="layoutKeyLength">
               <item>
-               <property name="text">
-                <string notr="true">2048</string>
-               </property>
+               <widget class="QComboBox" name="comboTlsKeyLength">
+                <property name="toolTip">
+                 <string>A longer key is harder to break, and 2048 is enough at home. Changing it makes a new certificate, which the other computers have to accept again.</string>
+                </property>
+                <item>
+                 <property name="text">
+                  <string notr="true">2048</string>
+                 </property>
+                </item>
+                <item>
+                 <property name="text">
+                  <string notr="true">4096</string>
+                 </property>
+                </item>
+               </widget>
               </item>
               <item>
-               <property name="text">
-                <string notr="true">4096</string>
-               </property>
+               <spacer name="horizontalSpacer_2">
+                <property name="orientation">
+                 <enum>Qt::Orientation::Horizontal</enum>
+                </property>
+                <property name="sizeHint" stdset="0">
+                 <size>
+                  <width>40</width>
+                  <height>20</height>
+                 </size>
+                </property>
+               </spacer>
               </item>
-             </widget>
-            </item>
-            <item>
-             <spacer name="horizontalSpacer_2">
-              <property name="orientation">
-               <enum>Qt::Orientation::Horizontal</enum>
-              </property>
-              <property name="sizeHint" stdset="0">
-               <size>
-                <width>40</width>
-                <height>20</height>
-               </size>
-              </property>
-             </spacer>
-            </item>
-            <item>
-             <widget class="QPushButton" name="btnTlsRegenCert">
-              <property name="text">
-               <string>Regenerate certificate</string>
-              </property>
-              <property name="icon">
-               <iconset theme="QIcon::ThemeIcon::ViewRefresh"/>
-              </property>
-             </widget>
+              <item>
+               <widget class="QPushButton" name="btnTlsRegenCert">
+                <property name="toolTip">
+                 <string>Gives this computer a new identity. The others will have to accept it again before connecting.</string>
+                </property>
+                <property name="text">
+                 <string>Regenerate certificate</string>
+                </property>
+                <property name="icon">
+                 <iconset theme="QIcon::ThemeIcon::ViewRefresh"/>
+                </property>
+               </widget>
+              </item>
+             </layout>
             </item>
            </layout>
           </item>
           <item>
            <widget class="QCheckBox" name="cbRequireClientCert">
+            <property name="toolTip">
+             <string>The server only lets in the computers you've accepted. Without it, any computer on the network that knows a client's name could connect.</string>
+            </property>
             <property name="text">
              <string>Require client certificates</string>
             </property>
@@ -823,20 +814,10 @@
         <number>12</number>
        </property>
        <item>
-        <spacer name="verticalSpacer_10">
-         <property name="orientation">
-          <enum>Qt::Orientation::Vertical</enum>
-         </property>
-         <property name="sizeHint" stdset="0">
-          <size>
-           <width>20</width>
-           <height>0</height>
-          </size>
-         </property>
-        </spacer>
-       </item>
-       <item>
         <widget class="QGroupBox" name="groupService">
+         <property name="toolTip">
+          <string>A Windows service does the sharing instead of this window. Needed for admin windows.</string>
+         </property>
          <property name="enabled">
           <bool>true</bool>
          </property>
@@ -852,6 +833,9 @@
          <layout class="QGridLayout" name="_6">
           <item row="1" column="0">
            <widget class="QCheckBox" name="cbElevateDaemon">
+            <property name="toolTip">
+             <string>Gives the service the rights to control the sign-in screen, permission prompts and admin windows. Without it, the mouse and keyboard stop there.</string>
+            </property>
             <property name="text">
              <string>Always run as system (work at login screen and UAC)</string>
             </property>
@@ -879,23 +863,37 @@
          </property>
          <item row="0" column="0">
           <widget class="QCheckBox" name="cbRunEnterCommand">
+           <property name="toolTip">
+            <string>Runs this command each time the mouse arrives on this computer.</string>
+           </property>
            <property name="text">
             <string>Run command on enter</string>
            </property>
           </widget>
          </item>
          <item row="0" column="1">
-          <widget class="QLineEdit" name="lineCommandEnter"/>
+          <widget class="QLineEdit" name="lineCommandEnter">
+           <property name="toolTip">
+            <string>Runs this command each time the mouse arrives on this computer.</string>
+           </property>
+          </widget>
          </item>
          <item row="1" column="0">
           <widget class="QCheckBox" name="cbRunExitCommand">
+           <property name="toolTip">
+            <string>Runs this command each time the mouse leaves this computer.</string>
+           </property>
            <property name="text">
             <string>Run command on exit</string>
            </property>
           </widget>
          </item>
          <item row="1" column="1">
-          <widget class="QLineEdit" name="lineCommandExit"/>
+          <widget class="QLineEdit" name="lineCommandExit">
+           <property name="toolTip">
+            <string>Runs this command each time the mouse leaves this computer.</string>
+           </property>
+          </widget>
          </item>
         </layout>
        </item>
@@ -914,6 +912,9 @@
        </item>
        <item>
         <widget class="QPushButton" name="btnClearAllSettings">
+         <property name="toolTip">
+          <string>Erases every setting, including the layout of the screens, as if the app had just been installed.</string>
+         </property>
          <property name="text">
           <string>Remove all settings</string>
          </property>
@@ -927,4 +928,8 @@
  </widget>
  <resources/>
  <connections/>
+ <buttongroups>
+  <buttongroup name="groupOnStart"/>
+  <buttongroup name="groupOnClose"/>
+ </buttongroups>
 </ui>

@@ -8,6 +8,7 @@
 #include "ComputerSettingsDialog.h"
 #include "ui_ComputerSettingsDialog.h"
 
+#include "gui/Theme.h"
 #include "gui/config/Computer.h"
 #include "validators/AliasValidator.h"
 #include "validators/ComputerLineNameValidator.h"
@@ -29,6 +30,7 @@ ComputerSettingsDialog::ComputerSettingsDialog(QWidget *parent, Computer *comput
 {
 
   ui->setupUi(this);
+  deskflow::gui::theme::alignContents(this);
   ui->buttonBox->button(QDialogButtonBox::Cancel)->setFocus();
 
   ui->lineNameEdit->setText(m_computer->name());

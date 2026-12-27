@@ -29,6 +29,9 @@
       <layout class="QHBoxLayout" name="_2">
        <item>
         <widget class="QGroupBox" name="groupHotkeys">
+         <property name="toolTip">
+          <string>Key combinations that work on whichever computer is in use. Select one to see what it does under Actions.</string>
+         </property>
          <property name="title">
           <string>&amp;Hotkeys</string>
          </property>
@@ -93,6 +96,9 @@
        </item>
        <item>
         <widget class="QGroupBox" name="groupActions">
+         <property name="toolTip">
+          <string>What the selected hotkey does, such as going to another computer, locking the mouse or pressing other keys.</string>
+         </property>
          <property name="font">
           <font>
            <kerning>true</kerning>
@@ -365,6 +371,9 @@
            <layout class="QHBoxLayout" name="_5">
             <item>
              <widget class="QCheckBox" name="cbSwitchDelay">
+              <property name="toolTip">
+               <string>The mouse has to stay against the edge this long before it crosses. Keeps it from leaving by accident.</string>
+              </property>
               <property name="enabled">
                <bool>true</bool>
               </property>
@@ -388,6 +397,15 @@
             </item>
             <item>
              <widget class="QSpinBox" name="sbSwitchDelay">
+              <property name="minimumSize">
+               <size>
+                <width>120</width>
+                <height>0</height>
+               </size>
+              </property>
+              <property name="toolTip">
+               <string>The mouse has to stay against the edge this long before it crosses. Keeps it from leaving by accident.</string>
+              </property>
               <property name="enabled">
                <bool>false</bool>
               </property>
@@ -414,28 +432,15 @@
               </property>
              </widget>
             </item>
-            <item>
-             <spacer name="spacerSwitchWait_2">
-              <property name="orientation">
-               <enum>Qt::Orientation::Horizontal</enum>
-              </property>
-              <property name="sizeType">
-               <enum>QSizePolicy::Policy::Fixed</enum>
-              </property>
-              <property name="sizeHint" stdset="0">
-               <size>
-                <width>50</width>
-                <height>20</height>
-               </size>
-              </property>
-             </spacer>
-            </item>
            </layout>
           </item>
           <item>
            <layout class="QHBoxLayout" name="_6">
             <item>
              <widget class="QCheckBox" name="cbSwitchDoubleTap">
+              <property name="toolTip">
+               <string>The mouse has to hit the edge twice within this time to cross. A single touch does nothing.</string>
+              </property>
               <property name="enabled">
                <bool>true</bool>
               </property>
@@ -459,6 +464,15 @@
             </item>
             <item>
              <widget class="QSpinBox" name="sbSwitchDoubleTap">
+              <property name="minimumSize">
+               <size>
+                <width>120</width>
+                <height>0</height>
+               </size>
+              </property>
+              <property name="toolTip">
+               <string>The mouse has to hit the edge twice within this time to cross. A single touch does nothing.</string>
+              </property>
               <property name="enabled">
                <bool>false</bool>
               </property>
@@ -484,22 +498,6 @@
                <number>250</number>
               </property>
              </widget>
-            </item>
-            <item>
-             <spacer name="spacerDoubleTap_2">
-              <property name="orientation">
-               <enum>Qt::Orientation::Horizontal</enum>
-              </property>
-              <property name="sizeType">
-               <enum>QSizePolicy::Policy::Fixed</enum>
-              </property>
-              <property name="sizeHint" stdset="0">
-               <size>
-                <width>50</width>
-                <height>20</height>
-               </size>
-              </property>
-             </spacer>
             </item>
            </layout>
           </item>
@@ -530,6 +528,15 @@
             </item>
             <item>
              <widget class="QSpinBox" name="sbBlockCornerSize">
+              <property name="minimumSize">
+               <size>
+                <width>120</width>
+                <height>0</height>
+               </size>
+              </property>
+              <property name="toolTip">
+               <string>Keeps the cursor from crossing to another computer while reaching for the Start button, a window's close button or a hot corner</string>
+              </property>
               <property name="enabled">
                <bool>false</bool>
               </property>
@@ -555,22 +562,6 @@
                <number>100</number>
               </property>
              </widget>
-            </item>
-            <item>
-             <spacer name="spacerBlockCorners_2">
-              <property name="orientation">
-               <enum>Qt::Orientation::Horizontal</enum>
-              </property>
-              <property name="sizeType">
-               <enum>QSizePolicy::Policy::Fixed</enum>
-              </property>
-              <property name="sizeHint" stdset="0">
-               <size>
-                <width>50</width>
-                <height>20</height>
-               </size>
-              </property>
-             </spacer>
             </item>
            </layout>
           </item>
@@ -602,6 +593,9 @@
           </property>
           <item>
            <widget class="QCheckBox" name="cbDisableLockToComputer">
+            <property name="toolTip">
+             <string>Scroll Lock normally holds the mouse on the computer in use until it's pressed again. Check this so nothing holds it any more, not even a mouse button kept down.</string>
+            </property>
             <property name="text">
              <string>Disable lock to computer (scroll lock key)</string>
             </property>
@@ -609,6 +603,9 @@
           </item>
           <item>
            <widget class="QCheckBox" name="cbDefaultLockToComputerState">
+            <property name="toolTip">
+             <string>When sharing starts, the mouse stays on the server until you press Scroll Lock.</string>
+            </property>
             <property name="text">
              <string>Enable lock to computer at startup</string>
             </property>
@@ -616,6 +613,9 @@
           </item>
           <item>
            <widget class="QCheckBox" name="cbRelativeMouseMoves">
+            <property name="toolTip">
+             <string>For games and 3D apps on a client, where the view spins or jumps. Only acts while the mouse is locked to that computer, with Scroll Lock.</string>
+            </property>
             <property name="enabled">
              <bool>true</bool>
             </property>
@@ -626,6 +626,9 @@
           </item>
           <item>
            <widget class="QCheckBox" name="cbWin32KeepForeground">
+            <property name="toolTip">
+             <string>When the mouse goes to another computer, the window in use on the server stays active. Try it if a full-screen game shrinks when you leave.</string>
+            </property>
             <property name="enabled">
              <bool>true</bool>
             </property>
@@ -685,10 +688,16 @@
               <number>9</number>
              </property>
              <property name="leftMargin">
-              <number>1</number>
+              <number>0</number>
+             </property>
+             <property name="rightMargin">
+              <number>0</number>
              </property>
              <item>
               <widget class="QCheckBox" name="cbHeartbeat">
+               <property name="toolTip">
+                <string>The server regularly checks that the clients still answer. A shorter time notices sooner that one is gone, but can cut off a slow connection.</string>
+               </property>
                <property name="enabled">
                 <bool>true</bool>
                </property>
@@ -715,6 +724,15 @@
              </item>
              <item>
               <widget class="QSpinBox" name="sbHeartbeat">
+               <property name="minimumSize">
+                <size>
+                 <width>120</width>
+                 <height>0</height>
+                </size>
+               </property>
+               <property name="toolTip">
+                <string>The server regularly checks that the clients still answer. A shorter time notices sooner that one is gone, but can cut off a slow connection.</string>
+               </property>
                <property name="enabled">
                 <bool>false</bool>
                </property>
@@ -741,29 +759,19 @@
                </property>
               </widget>
              </item>
-             <item>
-              <spacer name="spacerNetwork_2">
-               <property name="orientation">
-                <enum>Qt::Orientation::Horizontal</enum>
-               </property>
-               <property name="sizeType">
-                <enum>QSizePolicy::Policy::Fixed</enum>
-               </property>
-               <property name="sizeHint" stdset="0">
-                <size>
-                 <width>50</width>
-                 <height>20</height>
-                </size>
-               </property>
-              </spacer>
-             </item>
             </layout>
            </widget>
           </item>
           <item>
            <layout class="QHBoxLayout" name="horizontalLayout_5">
+            <property name="spacing">
+             <number>16</number>
+            </property>
             <item>
              <widget class="QLabel" name="labelProtocol">
+              <property name="toolTip">
+               <string>Clients with this app or Deskflow work with either. Choose Synergy for a client with Synergy 3, and Barrier for one with Barrier, Input Leap or Synergy 1.</string>
+              </property>
               <property name="whatsThis">
                <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Enables compatibility with programs that use either the Synergy or Barrier protocols:&lt;/p&gt;&lt;ul style=&quot;margin-top: 0px; margin-bottom: 0px; margin-left: 0px; margin-right: 0px; -qt-list-indent: 1;&quot;&gt;&lt;li style=&quot; margin-top:12px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;Synergy 3 uses the Synergy protocol.&lt;/li&gt;&lt;li style=&quot; margin-top:0px; margin-bottom:12px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;Barrier, Input-Leap and Synergy 1 uses the Barrier protocol.&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;A Deskflow client will automatically use either the Synergy or Barrier protocol depending on the server protocol.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
               </property>
@@ -774,6 +782,9 @@
             </item>
             <item>
              <widget class="QRadioButton" name="rbProtocolSynergy">
+              <property name="toolTip">
+               <string>Clients with this app or Deskflow work with either. Choose Synergy for a client with Synergy 3, and Barrier for one with Barrier, Input Leap or Synergy 1.</string>
+              </property>
               <property name="text">
                <string notr="true">Synergy</string>
               </property>
@@ -784,10 +795,26 @@
             </item>
             <item>
              <widget class="QRadioButton" name="rbProtocolBarrier">
+              <property name="toolTip">
+               <string>Clients with this app or Deskflow work with either. Choose Synergy for a client with Synergy 3, and Barrier for one with Barrier, Input Leap or Synergy 1.</string>
+              </property>
               <property name="text">
                <string notr="true">Barrier</string>
               </property>
              </widget>
+            </item>
+            <item>
+             <spacer name="spacerProtocol">
+              <property name="orientation">
+               <enum>Qt::Orientation::Horizontal</enum>
+              </property>
+              <property name="sizeHint" stdset="0">
+               <size>
+                <width>40</width>
+                <height>20</height>
+               </size>
+              </property>
+             </spacer>
             </item>
            </layout>
           </item>

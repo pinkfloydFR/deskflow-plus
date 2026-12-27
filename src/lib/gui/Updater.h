@@ -29,7 +29,8 @@ public:
   //! Starts checking, as the update setting says
   void start();
 
-  //! Checks now and says what it found, whatever the update setting is
+  //! Checks now, whatever the update setting is, and says what it found over \p parent. Without one, only the
+  //! signals tell
   void checkNow(QWidget *parent);
 
   //! Offers to install the newer version that was found
@@ -39,6 +40,7 @@ Q_SIGNALS:
   void updateFound(const QString &version);
   //! A check found nothing newer than this version
   void upToDate();
+  void checkFailed(const QString &reason);
   //! A check from checkNow finished
   void checkFinished();
   //! The installer is running, and the app should quit so it isn't waited on

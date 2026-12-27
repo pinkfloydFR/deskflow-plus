@@ -12,7 +12,6 @@
 #include <QMap>
 
 class QLabel;
-class QMenu;
 class QPushButton;
 class ToggleSwitch;
 
@@ -30,7 +29,8 @@ public:
     Input,
     Network,
     Application,
-    Log
+    Log,
+    Tools
   };
 
   explicit Sidebar(QWidget *parent = nullptr);
@@ -44,9 +44,6 @@ public:
 
   //! Leaves out the pages that only matter to the other mode
   void setMode(Settings::CoreMode mode);
-
-  //! The entries under Help and tools
-  void setToolsMenu(QMenu *menu);
 
   void setSharing(bool on, const QString &status);
   void setSharingEnabled(bool enabled);
@@ -65,7 +62,6 @@ private:
 
   QMap<Page, QPushButton *> m_entries;
   Page m_current = Page::Screens;
-  QPushButton *m_btnTools = nullptr;
   QLabel *m_lblSharing = nullptr;
   QLabel *m_lblStatus = nullptr;
   ToggleSwitch *m_switch = nullptr;

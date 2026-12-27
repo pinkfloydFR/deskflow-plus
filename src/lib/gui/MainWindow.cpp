@@ -31,6 +31,7 @@
 #include "gui/core/CoreProcess.h"
 #include "gui/ipc/DaemonIpcClient.h"
 #include "gui/widgets/LogPage.h"
+#include "gui/widgets/ToolsPage.h"
 #include "net/FingerprintDatabase.h"
 #include "widgets/StatusBar.h"
 
@@ -84,8 +85,8 @@ MainWindow::MainWindow()
       m_pages{new QStackedWidget(this)},
       m_home{new HomePage(m_serverConfig, this)},
       m_logPage{new LogPage(this)},
+      m_toolsPage{new ToolsPage(this)},
       m_statusBar{new StatusBar(this)},
-      m_menuTools{new QMenu(this)},
       m_actionAbout{new QAction(this)},
       m_actionMinimize{new QAction(this)},
       m_actionQuit{new QAction(this)},
@@ -97,8 +98,6 @@ MainWindow::MainWindow()
       m_actionRestartCore{new QAction(this)},
       m_actionStopCore{new QAction(this)},
       m_actionShowHelp{new QAction(this)},
-      m_actionSaveLogs{new QAction(this)},
-      m_actionExportConfig{new QAction(this)},
       m_actionCheckUpdates{new QAction(this)},
       m_networkMonitor{new NetworkMonitor(this)}
 {
@@ -230,7 +229,7 @@ void MainWindow::setupControls()
 
   m_pages->addWidget(m_home);
   m_pages->addWidget(m_logPage);
-  m_sidebar->setToolsMenu(m_menuTools);
+  m_pages->addWidget(m_toolsPage);
 
   auto *central = new QWidget(this);
   auto *layout = new QHBoxLayout(central);
@@ -271,7 +270,6 @@ void MainWindow::connectSlots()
   connect(&m_coreProcess, &CoreProcess::securityLevelChanged, m_statusBar, &StatusBar::setSecurityLevel);
 
   connect(m_actionAbout, &QAction::triggered, this, &MainWindow::openAboutDialog);
-  connect(m_actionSaveLogs, &QAction::triggered, this, &MainWindow::saveLogs);
   // one check at a time, however often the entry is clicked
   connect(m_actionCheckUpdates, &QAction::triggered, this, [this] {
     m_actionCheckUpdates->setEnabled(false);
@@ -295,7 +293,6 @@ void MainWindow::connectSlots()
   connect(m_actionTrayQuit, &QAction::triggered, this, quit);
   connect(m_actionRestore, &QAction::triggered, this, &MainWindow::showAndActivate);
   connect(m_actionSettings, &QAction::triggered, this, [this] { openPage(Sidebar::Page::Application); });
-  connect(m_actionExportConfig, &QAction::triggered, this, &MainWindow::saveServerConfig);
   connect(m_actionStartCore, &QAction::triggered, this, &MainWindow::startCore);
   connect(m_actionRestartCore, &QAction::triggered, this, &MainWindow::resetCore);
   connect(m_actionStopCore, &QAction::triggered, this, &MainWindow::stopCore);
@@ -351,6 +348,18 @@ void MainWindow::connectSlots()
   });
   connect(m_logPage, &LogPage::saveRequested, this, &MainWindow::saveLogs);
 
+  // the page itself shows what the check finds
+  connect(m_toolsPage, &ToolsPage::checkRequested, this, [this] { m_updater.checkNow(nullptr); });
+  connect(m_toolsPage, &ToolsPage::installRequested, this, [this] { m_updater.offerUpdate(this); });
+  connect(m_toolsPage, &ToolsPage::adminWindowsRequested, this, &MainWindow::installAdminService);
+  connect(m_toolsPage, &ToolsPage::exportRequested, this, &MainWindow::saveServerConfig);
+  connect(m_toolsPage, &ToolsPage::helpRequested, this, &MainWindow::showHelpViewer);
+  connect(m_toolsPage, &ToolsPage::aboutRequested, this, &MainWindow::openAboutDialog);
+  connect(m_toolsPage, &ToolsPage::quitRequested, m_actionQuit, &QAction::trigger);
+  connect(&m_updater, &Updater::updateFound, m_toolsPage, &ToolsPage::setUpdateAvailable);
+  connect(&m_updater, &Updater::upToDate, m_toolsPage, &ToolsPage::setUpToDate);
+  connect(&m_updater, &Updater::checkFailed, m_toolsPage, &ToolsPage::setCheckFailed);
+
   connect(m_statusBar, &StatusBar::requestShowMyFingerprints, this, &MainWindow::showMyFingerprint);
   connect(m_statusBar, &StatusBar::requestUpdateVersion, this, [this] { m_updater.offerUpdate(this); });
   connect(&m_updater, &Updater::updateFound, m_statusBar, &StatusBar::updateFound);
@@ -405,6 +414,10 @@ void MainWindow::openPage(Sidebar::Page page)
     break;
   case Sidebar::Page::Log:
     m_pages->setCurrentWidget(m_logPage);
+    break;
+  case Sidebar::Page::Tools:
+    updateAdminServiceAction();
+    m_pages->setCurrentWidget(m_toolsPage);
     break;
   default:
     m_settingsPage = makeSettingsPage(page);
@@ -524,6 +537,7 @@ void MainWindow::updateTitle()
     version.chop(2);
 
   auto title = QStringLiteral("%1 %2").arg(kDisplayName, version);
+  m_toolsPage->setVersion(title);
   if (!m_newVersion.isEmpty())
     title = tr("%1 (%2 available)").arg(title, m_newVersion);
   else if (m_upToDate)
@@ -631,6 +645,7 @@ void MainWindow::updateAdminServiceAction()
 #ifdef Q_OS_WIN
   // a green check once the service is in place, otherwise the entry that sets it up
   const bool ready = isAdminServiceReady();
+  m_toolsPage->setAdminWindows(ready);
   m_actionInstallService->setEnabled(!ready);
   m_actionInstallService->setText(ready ? tr("\u2705 Admin windows supported") : tr("Enable &admin windows support…"));
 #endif
@@ -898,7 +913,7 @@ void MainWindow::updateModeControls()
 
   m_sidebar->setMode(mode);
   m_home->setMode(mode);
-  m_actionExportConfig->setVisible(isServer);
+  m_toolsPage->setServer(isServer);
   toggleCanRunCore(canRunCore());
   updateNetworkInfo();
 
@@ -1008,18 +1023,6 @@ void MainWindow::open(bool background)
 
 void MainWindow::createMenus()
 {
-  m_menuTools->addAction(m_actionShowHelp);
-  m_menuTools->addAction(m_actionCheckUpdates);
-  m_menuTools->addSeparator();
-  m_menuTools->addAction(m_actionExportConfig);
-  m_menuTools->addAction(m_actionSaveLogs);
-#ifdef Q_OS_WIN
-  m_menuTools->addAction(m_actionInstallService);
-#endif
-  m_menuTools->addSeparator();
-  m_menuTools->addAction(m_actionAbout);
-  m_menuTools->addAction(m_actionQuit);
-
   // the ones without a place in the window keep their shortcuts
   addActions({m_actionStartCore, m_actionRestartCore, m_actionStopCore, m_actionSettings, m_actionShowHelp, m_actionQuit});
 
@@ -1419,8 +1422,6 @@ void MainWindow::updateText()
   m_actionAbout->setText(tr("About %1...").arg(kDisplayName));
 
   m_actionShowHelp->setText(tr("View &Help"));
-  m_actionSaveLogs->setText(tr("Save &Logs for a Bug Report..."));
-  m_actionExportConfig->setText(tr("&Export the server configuration..."));
   // the updater's own text, already translated
   m_actionCheckUpdates->setText(Updater::tr("Check for updates"));
 

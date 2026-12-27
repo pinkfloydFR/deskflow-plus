@@ -113,6 +113,8 @@ void SettingsPage::addDialog(QDialog *dialog)
   if (auto *layout = dialog->layout())
     layout->setContentsMargins(0, 0, 0, 0);
 
+  deskflow::gui::theme::alignContents(dialog);
+
   // the line under the tabs is for when there are tabs
   for (auto *tabs : dialog->findChildren<QTabWidget *>()) {
     if (tabs->count() == 1)

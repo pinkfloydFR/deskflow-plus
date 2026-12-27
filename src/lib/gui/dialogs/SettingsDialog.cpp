@@ -443,7 +443,8 @@ void SettingsDialog::updateTlsControlsEnabled()
   ui->lblTlsKeyLength->setEnabled(enabled);
   ui->comboTlsKeyLength->setEnabled(enabled);
   ui->lblTlsCert->setEnabled(enabled);
-  ui->widgetTlsCert->setEnabled(enabled);
+  for (auto *widget : std::initializer_list<QWidget *>{ui->lblTlsCert, ui->lineTlsCertPath, ui->lblTlsCertInfo, ui->btnTlsCertPath})
+    widget->setEnabled(enabled);
   ui->btnTlsRegenCert->setEnabled(enabled);
   ui->cbRequireClientCert->setEnabled(enabled && !isClientMode());
 }

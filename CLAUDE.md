@@ -59,7 +59,9 @@ Chaîne d'outils (Windows) : `E:\____MESDEVS\MyDeskflow` (BuildTools VS, Qt 6.8.
 Script de build utilisé : `D:\Temp\build2.bat` (vcvars64, CMake + Ninja de BuildTools, configure dans
 `D:\Temp\dfp-build`, `-DBUILD_TESTS=OFF -DBUILD_INSTALLER=OFF`). Les binaires sortent dans `dfp-build\bin`.
 Il faut y ajouter à la main `legacy.dll`, `libcrypto-3-x64.dll`, `libssl-3-x64.dll` (copiées d'une installation existante)
-pour obtenir un dossier complet. Le build modifie les fichiers `translations/*.ts` : ne pas les commiter.
+pour obtenir un dossier complet. Le build modifie les fichiers `translations/*.ts` : ne commiter que `deskflow_fr.ts`.
+**Repartir de zéro avant une release** (`ninja -t clean` dans `dfp-build`) : après un changement de `.ui` ou de `.h`, des
+fichiers peuvent ne pas être recompilés, et l'appli garde l'ancienne interface.
 
 ## Publier une version
 
@@ -110,6 +112,9 @@ pour obtenir un dossier complet. Le build modifie les fichiers `translations/*.t
 - **1.1.1** : les pages Application et Réseau ne se croient plus modifiées quand les mises à jour sont automatiques
   (`updateMode=always` manquait dans la liste d'une copie portable, et enregistrer l'effaçait). Page Copier-coller :
   chaque limite est expliquée.
+- **1.2.0** : page « Aide et outils » (`widgets/ToolsPage`) à la place du menu, avec l'état des mises à jour et des fenêtres
+  administrateur. Bulles d'explication sur les réglages, écrites dans les `.ui` et coupées à 340 px par `ToolTipWrapper`
+  (`Theme.cpp`). Alignements : `theme::alignContents`. Nouveau README en français, images dans `docs/images`.
 
 ## Points d'attention
 

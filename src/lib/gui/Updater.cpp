@@ -115,6 +115,7 @@ void Updater::check(QWidget *parent, bool manual)
 
     if (failed) {
       qWarning("couldn't check for updates: %s", qPrintable(reply->errorString()));
+      Q_EMIT checkFailed(reply->errorString());
       if (manual && parent)
         QMessageBox::warning(
             over, tr("Check for updates"), tr("Couldn't check for updates: %1").arg(reply->errorString())

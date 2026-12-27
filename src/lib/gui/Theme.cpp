@@ -11,14 +11,21 @@
 
 #include <QApplication>
 #include <QBuffer>
+#include <QFontMetrics>
+#include <QGroupBox>
+#include <QHelpEvent>
 #include <QImageReader>
 #include <QMap>
+#include <QLayout>
 #include <QPalette>
 #include <QPixmap>
 #include <QProxyStyle>
 #include <QStyle>
 #include <QStyleHints>
 #include <QStyleOptionComplex>
+#include <QTabWidget>
+#include <QTextDocument>
+#include <QToolTip>
 #include <QWidget>
 
 namespace deskflow::gui::theme {
@@ -84,6 +91,10 @@ const QMap<QString, QByteArray> &iconShapes()
       {QStringLiteral("check"), R"(<path d="M3.5 9.5l3.5 3.5 7.5-8"/>)"},
       {QStringLiteral("warning"), R"(<path d="M9 2.5L16.5 15.5h-15zM9 7.5v3.5M9 13.2v.1"/>)"},
       {QStringLiteral("download"), R"(<path d="M9 3v8M5.5 8L9 11.5 12.5 8M3 15h12"/>)"},
+      {QStringLiteral("shield"), R"(<path d="M9 2l6 2v4.5c0 3.5-2.4 6-6 7.5-3.6-1.5-6-4-6-7.5V4z"/>)"},
+      {QStringLiteral("shield-check"),
+       R"(<path d="M9 2l6 2v4.5c0 3.5-2.4 6-6 7.5-3.6-1.5-6-4-6-7.5V4zM6.3 9l2 2 3.4-3.8"/>)"},
+      {QStringLiteral("export"), R"(<path d="M9 11.5v-8M5.5 6.5L9 3l3.5 3.5M3 10.5V15h12v-4.5"/>)"},
       {QStringLiteral("add"), R"(<path d="M9 3.5v11M3.5 9h11"/>)"},
   };
   return shapes;
@@ -162,7 +173,51 @@ private:
   };
 };
 
-QPalette makePalette(const Colors &c){
+//! Breaks tips into short lines, as Qt shows plain text on a single one however long it is
+class ToolTipWrapper : public QObject
+{
+public:
+  using QObject::QObject;
+
+  bool eventFilter(QObject *watched, QEvent *event) override
+  {
+    if (event->type() != QEvent::ToolTip)
+      return false;
+    auto *widget = qobject_cast<QWidget *>(watched);
+    // Qt wraps the ones with formatting
+    if (!widget || widget->toolTip().isEmpty() || Qt::mightBeRichText(widget->toolTip()))
+      return false;
+    const auto *help = static_cast<QHelpEvent *>(event);
+    QToolTip::showText(help->globalPos(), wrapped(widget->toolTip()), widget, QRect(), widget->toolTipDuration());
+    event->accept();
+    return true;
+  }
+
+private:
+  static QString wrapped(const QString &text)
+  {
+    const int maxWidth = 340;
+    const QFontMetrics metrics(QToolTip::font());
+    QStringList lines;
+    for (const auto &paragraph : text.split(QLatin1Char('\n'))) {
+      QString line;
+      for (const auto &word : paragraph.split(QLatin1Char(' '))) {
+        const auto longer = line.isEmpty() ? word : line + QLatin1Char(' ') + word;
+        if (!line.isEmpty() && metrics.horizontalAdvance(longer) > maxWidth) {
+          lines.append(line);
+          line = word;
+        } else {
+          line = longer;
+        }
+      }
+      lines.append(line);
+    }
+    return lines.join(QLatin1Char('\n'));
+  }
+};
+
+QPalette makePalette(const Colors &c)
+{
   QPalette palette;
   palette.setColor(QPalette::Window, c.panel);
   palette.setColor(QPalette::WindowText, c.ink);
@@ -239,6 +294,7 @@ QWidget#canvas { background: @background; }
 QFrame#details { background: @panel; border: none; border-left: 1px solid @line; }
 QFrame#rule { background: @line; border: none; max-height: 1px; min-height: 1px; }
 QFrame#advice { background: @badBackground; border: 1px solid @bad; border-radius: 6px; }
+QFrame[role="row"] { border: none; border-bottom: 1px solid @line; }
 QFrame#footer { border: none; border-top: 1px solid @line; }
 QStatusBar { background: @panel; border-top: 1px solid @line; min-height: 36px; }
 QStatusBar::item { border: none; }
@@ -259,6 +315,7 @@ QTabBar::tab:hover, QTabBar::tab:focus { color: @ink; }
 QGroupBox { border: none; margin-top: 30px; padding: 0; font-weight: 600; }
 QGroupBox[title=""] { margin-top: 0; }
 QGroupBox::title { subcontrol-origin: margin; subcontrol-position: top left; padding: 6px 0 0 0; }
+QGroupBox[checkable="false"]::title { left: -2px; }
 QGroupBox QWidget { font-weight: 400; }
 QGroupBox QPushButton { font-weight: 600; }
 
@@ -344,6 +401,7 @@ QString modeToString(Mode mode)
 void install()
 {
   QApplication::setStyle(new Style);
+  qApp->installEventFilter(new ToolTipWrapper(qApp));
 #ifdef Q_OS_WIN
   auto font = QApplication::font();
   font.setPointSizeF(10.5);
@@ -375,6 +433,29 @@ void setStyleProperty(QWidget *widget, const char *name, const QString &value)
   widget->setProperty(name, value);
   widget->style()->unpolish(widget);
   widget->style()->polish(widget);
+}
+
+void alignContents(QWidget *dialog)
+{
+  const auto setSides = [](const QWidget *widget, int left) {
+    if (auto *layout = widget->layout()) {
+      const auto margins = layout->contentsMargins();
+      layout->setContentsMargins(left, margins.top(), 0, margins.bottom());
+    }
+  };
+  for (const auto *tabs : dialog->findChildren<QTabWidget *>()) {
+    for (int i = 0; i < tabs->count(); ++i)
+      setSides(tabs->widget(i), 0);
+  }
+  for (auto *group : dialog->findChildren<QGroupBox *>()) {
+    // Qt leaves room for the ampersand of a title it doesn't show, which moves the title off the edge
+    if (!group->isCheckable())
+      group->setTitle(group->title().remove(QLatin1Char('&')));
+    const auto *style = group->style();
+    const auto box = style->pixelMetric(QStyle::PM_IndicatorWidth, nullptr, group) +
+                     style->pixelMetric(QStyle::PM_CheckBoxLabelSpacing, nullptr, group);
+    setSides(group, group->isCheckable() ? box : 0);
+  }
 }
 
 QIcon icon(const QString &name, const QColor &color, const QColor &checkedColor)

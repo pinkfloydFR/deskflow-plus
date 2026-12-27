@@ -29,7 +29,6 @@
 #endif
 
 class QAction;
-class QMenu;
 class QLocalServer;
 
 class DeskflowApplication;
@@ -38,6 +37,7 @@ class LogPage;
 class QStackedWidget;
 class SettingsPage;
 class StatusBar;
+class ToolsPage;
 
 namespace deskflow::gui::ipc {
 class DaemonIpcClient;
@@ -203,11 +203,10 @@ private:
   QStackedWidget *m_pages = nullptr;
   HomePage *m_home = nullptr;
   LogPage *m_logPage = nullptr;
+  ToolsPage *m_toolsPage = nullptr;
   // the open page of settings, made when it's opened so it always shows them as they are
   SettingsPage *m_settingsPage = nullptr;
   StatusBar *m_statusBar = nullptr;
-
-  QMenu *m_menuTools = nullptr;
 
   // what the last check for updates found
   bool m_upToDate = false;
@@ -226,8 +225,6 @@ private:
   QAction *m_actionRestartCore = nullptr;
   QAction *m_actionStopCore = nullptr;
   QAction *m_actionShowHelp = nullptr;
-  QAction *m_actionSaveLogs = nullptr;
-  QAction *m_actionExportConfig = nullptr;
   QAction *m_actionCheckUpdates = nullptr;
 
   // Network monitoring

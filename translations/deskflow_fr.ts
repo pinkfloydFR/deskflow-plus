@@ -297,11 +297,11 @@ p, li { white-space: pre-wrap; }
     </message>
     <message>
         <source>Top Left</source>
-        <translation>En haut à gauche</translation>
+        <translation type="vanished">En haut à gauche</translation>
     </message>
     <message>
         <source>Top Right</source>
-        <translation>En haut à droite</translation>
+        <translation type="vanished">En haut à droite</translation>
     </message>
     <message>
         <source>Corner si&amp;ze</source>
@@ -309,11 +309,11 @@ p, li { white-space: pre-wrap; }
     </message>
     <message>
         <source>Bottom Left</source>
-        <translation>En bas à gauche</translation>
+        <translation type="vanished">En bas à gauche</translation>
     </message>
     <message>
         <source>Bottom Right</source>
-        <translation>En bas à droite</translation>
+        <translation type="vanished">En bas à droite</translation>
     </message>
     <message>
         <source>Fixes</source>
@@ -337,7 +337,7 @@ p, li { white-space: pre-wrap; }
     </message>
     <message>
         <source>X11 computers Only, When enabled the client will not give focus to its focused window as soon as the client is switched to. This can help prevent unwanted focus stealing with some X11 setups.</source>
-        <translation>Ordinateurs X11 uniquement. Si activé, le client ne donne pas le focus à sa fenêtre active dès qu’on passe sur lui. Cela peut éviter des vols de focus indésirables avec certaines configurations X11.</translation>
+        <translation type="vanished">Ordinateurs X11 uniquement. Si activé, le client ne donne pas le focus à sa fenêtre active dès qu’on passe sur lui. Cela peut éviter des vols de focus indésirables avec certaines configurations X11.</translation>
     </message>
     <message>
         <source>Weaken X11 Focus</source>
@@ -370,6 +370,70 @@ p, li { white-space: pre-wrap; }
     <message>
         <source>The computer name cannot be the same as an alias. Please either remove the alias or change the computer name.</source>
         <translation>Le nom de l’ordinateur ne peut pas être identique à un alias. Retirez l’alias ou changez le nom de l’ordinateur.</translation>
+    </message>
+    <message>
+        <source>The name the server knows this computer by. For a client, it has to be the name set on that computer.</source>
+        <translation>Le nom sous lequel le serveur connaît cet ordinateur. Pour un client, ce doit être le nom réglé sur cet ordinateur-là.</translation>
+    </message>
+    <message>
+        <source>What the server&apos;s key does on this computer. For example, choosing Alt next to Ctrl makes Ctrl act as Alt here.
+
+Only for a client. It changes nothing on the server.</source>
+        <translation>Ce que fait ici la touche du clavier du serveur. Par exemple, choisir Alt en face de Ctrl fait agir Ctrl comme Alt sur cet ordinateur.
+
+Pour un client seulement. Sur le serveur, ça ne change rien.</translation>
+    </message>
+    <message>
+        <source>Meta is a key that ordinary PC keyboards don&apos;t have. The Windows key is Super, below.
+
+Only for a client. It changes nothing on the server.</source>
+        <translation>Méta est une touche que les claviers de PC courants n&apos;ont pas. La touche Windows, c&apos;est Super, plus bas.
+
+Pour un client seulement. Sur le serveur, ça ne change rien.</translation>
+    </message>
+    <message>
+        <source>Super is the Windows key, or Command on a Mac. Pick what it does on this computer.
+
+Only for a client. It changes nothing on the server.</source>
+        <translation>Super est la touche Windows, ou Commande sur un Mac. Choisis ce qu&apos;elle fait sur cet ordinateur.
+
+Pour un client seulement. Sur le serveur, ça ne change rien.</translation>
+    </message>
+    <message>
+        <source>The mouse can&apos;t cross to another computer from this corner. Handy to reach a close button or the Start button without leaving.
+
+Only works with a corner size above 0.</source>
+        <translation>La souris ne peut pas passer sur un autre ordinateur depuis ce coin. Pratique pour viser une croix de fermeture ou le bouton Démarrer sans changer d&apos;écran.
+
+N&apos;agit que si la taille des coins est supérieure à 0.</translation>
+    </message>
+    <message>
+        <source>How far from the corner the mouse is held back, in pixels. At 0, the checked corners do nothing.</source>
+        <translation>Distance du coin sur laquelle la souris est retenue, en pixels. À 0, les coins cochés ne font rien.</translation>
+    </message>
+    <message>
+        <source>Workarounds for particular problems. If everything works, leave them all off.</source>
+        <translation>Solutions à des problèmes particuliers. Si tout marche, laisse tout décoché.</translation>
+    </message>
+    <message>
+        <source>Check this only if this key works every other time on this computer. Some keyboards signal it differently from the other keys.
+
+Otherwise leave it off.</source>
+        <translation>À cocher seulement si cette touche ne marche qu&apos;une fois sur deux sur cet ordinateur. Certains claviers la signalent autrement que les autres touches.
+
+Sinon, laisse décoché.</translation>
+    </message>
+    <message>
+        <source>Linux only (X11), nothing changes on Windows. Check this if this computer has several monitors and the mouse lands on the wrong one.</source>
+        <translation>Linux seulement (X11), sans effet sous Windows. À cocher si cet ordinateur a plusieurs écrans et que la souris arrive sur le mauvais.</translation>
+    </message>
+    <message>
+        <source>Linux only (X11), nothing changes on Windows. When the mouse arrives, the window that was in use isn&apos;t brought back to the keyboard. Check this if a window takes the keyboard when it shouldn&apos;t.</source>
+        <translation>Linux seulement (X11), sans effet sous Windows. À l&apos;arrivée de la souris, la dernière fenêtre utilisée ne reprend pas le clavier. À cocher si une fenêtre prend le clavier quand il ne faut pas.</translation>
+    </message>
+    <message>
+        <source>Other names this computer is known by. Add one if it connects under a different name than the one above and the server refuses it.</source>
+        <translation>Autres noms sous lesquels cet ordinateur est reconnu. À remplir s&apos;il se connecte sous un nom différent de celui du haut et que le serveur le refuse.</translation>
     </message>
 </context>
 <context>
@@ -1051,7 +1115,7 @@ Vérifiez aussi que vous pouvez %1 le fichier de configuration du serveur : %2</
     </message>
     <message>
         <source>Save &amp;Logs for a Bug Report...</source>
-        <translation>Enregistrer les &amp;journaux pour un rapport de bogue...</translation>
+        <translation type="vanished">Enregistrer les &amp;journaux pour un rapport de bogue...</translation>
     </message>
     <message>
         <source>Ctrl+S</source>
@@ -1272,7 +1336,7 @@ Installer ou mettre à jour le service %1 maintenant&#xa0;? Windows demandera un
     </message>
     <message>
         <source>&amp;Export the server configuration...</source>
-        <translation>&amp;Exporter la configuration du serveur...</translation>
+        <translation type="vanished">&amp;Exporter la configuration du serveur...</translation>
     </message>
     <message>
         <source>Rename this computer</source>
@@ -1679,6 +1743,50 @@ Activer ce réglage désactive la configuration graphique du serveur.</translati
         <source>For what&apos;s copied in Explorer, counting everything in one copy. Anything larger isn&apos;t sent. 0 turns it off.</source>
         <translation>Pour ce qui est copié dans l&apos;Explorateur, en comptant tout ce que contient une même copie. Au-delà, rien n&apos;est envoyé. 0 désactive cette copie.</translation>
     </message>
+    <message>
+        <source>Key combinations that work on whichever computer is in use. Select one to see what it does under Actions.</source>
+        <translation>Combinaisons de touches qui marchent quel que soit l&apos;ordinateur utilisé. Sélectionnes-en une pour voir ce qu&apos;elle fait dans Actions.</translation>
+    </message>
+    <message>
+        <source>What the selected hotkey does, such as going to another computer, locking the mouse or pressing other keys.</source>
+        <translation>Ce que fait le raccourci sélectionné&#xa0;: passer sur un autre ordinateur, bloquer la souris, appuyer sur d&apos;autres touches...</translation>
+    </message>
+    <message>
+        <source>The mouse has to stay against the edge this long before it crosses. Keeps it from leaving by accident.</source>
+        <translation>La souris doit rester contre le bord pendant ce temps avant de passer. Évite de changer d&apos;ordinateur sans le vouloir.</translation>
+    </message>
+    <message>
+        <source>The mouse has to hit the edge twice within this time to cross. A single touch does nothing.</source>
+        <translation>La souris doit toucher le bord deux fois dans ce délai pour passer. Une seule fois ne fait rien.</translation>
+    </message>
+    <message>
+        <source>Scroll Lock normally holds the mouse on the computer in use until it&apos;s pressed again. Check this so nothing holds it any more, not even a mouse button kept down.</source>
+        <translation>D&apos;habitude, Arrêt défil retient la souris sur l&apos;ordinateur en cours jusqu&apos;à ce qu&apos;on appuie à nouveau dessus. Si c&apos;est coché, plus rien ne la retient, même pas un bouton de souris maintenu.</translation>
+    </message>
+    <message>
+        <source>When sharing starts, the mouse stays on the server until you press Scroll Lock.</source>
+        <translation>Au lancement du partage, la souris reste sur le serveur jusqu&apos;à ce que tu appuies sur Arrêt défil.</translation>
+    </message>
+    <message>
+        <source>For games and 3D apps on a client, where the view spins or jumps. Only acts while the mouse is locked to that computer, with Scroll Lock.</source>
+        <translation>Pour les jeux et logiciels 3D sur un client, quand la vue tourne ou saute. N&apos;agit que si la souris est bloquée sur cet ordinateur, avec Arrêt défil.</translation>
+    </message>
+    <message>
+        <source>When the mouse goes to another computer, the window in use on the server stays active. Try it if a full-screen game shrinks when you leave.</source>
+        <translation>Quand la souris part sur un autre ordinateur, la fenêtre en cours sur le serveur reste active. À essayer si un jeu en plein écran se réduit quand tu pars.</translation>
+    </message>
+    <message>
+        <source>The server regularly checks that the clients still answer. A shorter time notices sooner that one is gone, but can cut off a slow connection.</source>
+        <translation>Le serveur vérifie régulièrement que les clients répondent encore. Un temps plus court repère plus vite une panne, mais peut couper une connexion lente.</translation>
+    </message>
+    <message>
+        <source>Only matters for clients that run another app. Choose Barrier if one of them runs Barrier.</source>
+        <translation type="vanished">Ne compte que si un client utilise une autre application. Choisis Barrier si l&apos;un d&apos;eux utilise Barrier.</translation>
+    </message>
+    <message>
+        <source>Clients with this app or Deskflow work with either. Choose Synergy for a client with Synergy 3, and Barrier for one with Barrier, Input Leap or Synergy 1.</source>
+        <translation>Les clients qui ont cette application ou Deskflow marchent avec les deux. Choisis Synergy pour un client sous Synergy 3, et Barrier pour Barrier, Input Leap ou Synergy 1.</translation>
+    </message>
 </context>
 <context>
     <name>SettingsDialog</name>
@@ -1942,6 +2050,82 @@ Activer ce réglage désactive la configuration graphique du serveur.</translati
         <source>Dark</source>
         <translation>Sombre</translation>
     </message>
+    <message>
+        <source>What happens when a new version is out: ask first, install it, or never look.</source>
+        <translation>Que faire quand une nouvelle version sort&#xa0;: demander d&apos;abord, l&apos;installer, ou ne jamais chercher.</translation>
+    </message>
+    <message>
+        <source>While sharing is on, this computer stays awake even if nobody uses it.</source>
+        <translation>Tant que le partage est activé, cet ordinateur reste éveillé même si personne ne s&apos;en sert.</translation>
+    </message>
+    <message>
+        <source>This app always starts in the background, by the clock, whatever is chosen here.</source>
+        <translation>L&apos;application démarre toujours en arrière-plan, près de l&apos;horloge, quel que soit ce choix.</translation>
+    </message>
+    <message>
+        <source>In the background, sharing goes on and the icon stays by the clock. Exit stops sharing.</source>
+        <translation>En arrière-plan, le partage continue et l&apos;icône reste près de l&apos;horloge. Quitter arrête le partage.</translation>
+    </message>
+    <message>
+        <source>How much detail goes in the log. Info is enough day to day, and Debug helps to look into a problem.</source>
+        <translation>Quantité de détails dans le journal. Info suffit au quotidien, Débogage aide à chercher un problème.</translation>
+    </message>
+    <message>
+        <source>Also writes the log to this file, to keep it after the app is closed.</source>
+        <translation>Écrit aussi le journal dans ce fichier, pour le garder une fois l&apos;application fermée.</translation>
+    </message>
+    <message>
+        <source>Also logs what the window itself does. Only useful for a bug report.</source>
+        <translation>Note aussi dans le journal ce que fait la fenêtre elle-même. Utile seulement pour signaler un bogue.</translation>
+    </message>
+    <message>
+        <source>The network this computer is reached through. Only needs changing if it&apos;s on several networks and the others can&apos;t find it.</source>
+        <translation>Le réseau par lequel on joint cet ordinateur. À changer seulement s&apos;il est sur plusieurs réseaux et que les autres ne le trouvent pas.</translation>
+    </message>
+    <message>
+        <source>Has to be the same on every computer. Only change it if another app already uses this one.</source>
+        <translation>Doit être le même sur tous les ordinateurs. À changer seulement si une autre application utilise déjà celui-ci.</translation>
+    </message>
+    <message>
+        <source>Encrypts everything sent between the computers, including what you type. Has to be the same on every computer, or they won&apos;t connect.</source>
+        <translation>Chiffre tout ce qui passe entre les ordinateurs, y compris ce que tu tapes. Doit être réglé pareil sur tous, sinon ils ne se connectent pas.</translation>
+    </message>
+    <message>
+        <source>The file that identifies this computer to the others. Made by itself, no need to change it.</source>
+        <translation>Le fichier qui identifie cet ordinateur auprès des autres. Créé automatiquement, inutile d&apos;y toucher.</translation>
+    </message>
+    <message>
+        <source>A longer key is harder to break, and 2048 is enough at home. Changing it makes a new certificate, which the other computers have to accept again.</source>
+        <translation>Une clé plus longue est plus dure à casser, 2048 suffit à la maison. La changer crée un nouveau certificat, que les autres ordinateurs devront accepter à nouveau.</translation>
+    </message>
+    <message>
+        <source>Gives this computer a new identity. The others will have to accept it again before connecting.</source>
+        <translation>Donne une nouvelle identité à cet ordinateur. Les autres devront l&apos;accepter à nouveau avant de se connecter.</translation>
+    </message>
+    <message>
+        <source>The server only lets in the computers you&apos;ve accepted. Without it, any computer on the network that knows a client&apos;s name could connect.</source>
+        <translation>Le serveur ne laisse entrer que les ordinateurs que tu as acceptés. Sans ça, tout ordinateur du réseau qui connaît le nom d&apos;un client pourrait se connecter.</translation>
+    </message>
+    <message>
+        <source>A Windows service does the sharing instead of this window. Needed for admin windows.</source>
+        <translation>Un service Windows assure le partage à la place de cette fenêtre. Nécessaire pour les fenêtres administrateur.</translation>
+    </message>
+    <message>
+        <source>Gives the service the rights to control the sign-in screen, permission prompts and admin windows. Without it, the mouse and keyboard stop there.</source>
+        <translation>Donne au service le droit de piloter l&apos;écran de connexion, les demandes d&apos;autorisation et les fenêtres administrateur. Sans ça, la souris et le clavier n&apos;y répondent pas.</translation>
+    </message>
+    <message>
+        <source>Runs this command each time the mouse arrives on this computer.</source>
+        <translation>Lance cette commande à chaque fois que la souris arrive sur cet ordinateur.</translation>
+    </message>
+    <message>
+        <source>Runs this command each time the mouse leaves this computer.</source>
+        <translation>Lance cette commande à chaque fois que la souris quitte cet ordinateur.</translation>
+    </message>
+    <message>
+        <source>Erases every setting, including the layout of the screens, as if the app had just been installed.</source>
+        <translation>Efface tous les réglages, y compris la disposition des écrans, comme si l&apos;application venait d&apos;être installée.</translation>
+    </message>
 </context>
 <context>
     <name>SettingsDialogButtonBox</name>
@@ -2135,6 +2319,109 @@ Activer ce réglage désactive la configuration graphique du serveur.</translati
     <message>
         <source>Encryption is off</source>
         <translation>Chiffrement désactivé</translation>
+    </message>
+</context>
+<context>
+    <name>ToolsPage</name>
+    <message>
+        <source>Help and tools</source>
+        <translation>Aide et outils</translation>
+    </message>
+    <message>
+        <source>Updates, admin windows and help.</source>
+        <translation>Mises à jour, fenêtres administrateur et aide.</translation>
+    </message>
+    <message>
+        <source>Checks for new versions by itself, unless that&apos;s turned off under Application.</source>
+        <translation>Les nouvelles versions sont recherchées automatiquement, sauf si c&apos;est désactivé dans la page Application.</translation>
+    </message>
+    <message>
+        <source>Last checked: %1</source>
+        <translation>Dernière vérification&#xa0;: %1</translation>
+    </message>
+    <message>
+        <source>Check now</source>
+        <translation>Vérifier maintenant</translation>
+    </message>
+    <message>
+        <source>Checking...</source>
+        <translation>Vérification...</translation>
+    </message>
+    <message>
+        <source>%1 is up to date</source>
+        <translation>%1 est à jour</translation>
+    </message>
+    <message>
+        <source>Version %1 is available</source>
+        <translation>La version %1 est disponible</translation>
+    </message>
+    <message>
+        <source>You have %1.</source>
+        <translation>Version installée&#xa0;: %1.</translation>
+    </message>
+    <message>
+        <source>Install %1</source>
+        <translation>Installer la %1</translation>
+    </message>
+    <message>
+        <source>Couldn&apos;t check for updates: %1</source>
+        <translation>Impossible de rechercher les mises à jour&#xa0;: %1</translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation>Réessayer</translation>
+    </message>
+    <message>
+        <source>Admin windows are supported</source>
+        <translation>Fenêtres administrateur prises en charge</translation>
+    </message>
+    <message>
+        <source>Admin windows aren&apos;t supported yet</source>
+        <translation>Fenêtres administrateur pas encore prises en charge</translation>
+    </message>
+    <message>
+        <source>The shared mouse and keyboard work in them too.</source>
+        <translation>La souris et le clavier partagés y fonctionnent aussi.</translation>
+    </message>
+    <message>
+        <source>The shared mouse and keyboard stop working over them. Windows asks for permission once.</source>
+        <translation>La souris et le clavier partagés n&apos;y répondent pas. Windows demande une autorisation, une seule fois.</translation>
+    </message>
+    <message>
+        <source>Enable</source>
+        <translation>Activer</translation>
+    </message>
+    <message>
+        <source>Server configuration</source>
+        <translation>Configuration du serveur</translation>
+    </message>
+    <message>
+        <source>Saves the layout and the server&apos;s settings to a file.</source>
+        <translation>Enregistre la disposition des écrans et les réglages du serveur dans un fichier.</translation>
+    </message>
+    <message>
+        <source>Export...</source>
+        <translation>Exporter...</translation>
+    </message>
+    <message>
+        <source>Help</source>
+        <translation>Aide</translation>
+    </message>
+    <message>
+        <source>How to use the app.</source>
+        <translation>Le mode d&apos;emploi de l&apos;application.</translation>
+    </message>
+    <message>
+        <source>Open help</source>
+        <translation>Ouvrir l&apos;aide</translation>
+    </message>
+    <message>
+        <source>About %1</source>
+        <translation>À propos de %1</translation>
+    </message>
+    <message>
+        <source>Quit %1</source>
+        <translation>Quitter %1</translation>
     </message>
 </context>
 <context>

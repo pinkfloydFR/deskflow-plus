@@ -126,6 +126,8 @@ add_library(${target} STATIC
   widgets/SettingsDialogButtonBox.h
   widgets/ToggleSwitch.cpp
   widgets/ToggleSwitch.h
+  widgets/ToolsPage.cpp
+  widgets/ToolsPage.h
 )
 
 target_link_libraries(${target}

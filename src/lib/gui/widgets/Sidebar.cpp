@@ -11,7 +11,6 @@
 
 #include <QEvent>
 #include <QLabel>
-#include <QMenu>
 #include <QPushButton>
 #include <QVBoxLayout>
 
@@ -30,7 +29,11 @@ Sidebar::Sidebar(QWidget *parent)
   entries->setContentsMargins(10, 14, 10, 10);
   entries->setSpacing(4);
   for (const auto page :
-       {Page::Screens, Page::Clipboard, Page::Hotkeys, Page::Input, Page::Network, Page::Application, Page::Log}) {
+       {Page::Screens, Page::Clipboard, Page::Hotkeys, Page::Input, Page::Network, Page::Application, Page::Log,
+        Page::Tools}) {
+    // help stays at the bottom, apart from the rest
+    if (page == Page::Tools)
+      entries->addStretch();
     auto *button = addEntry();
     button->setCheckable(true);
     m_entries.insert(page, button);
@@ -41,9 +44,6 @@ Sidebar::Sidebar(QWidget *parent)
         Q_EMIT pageRequested(page);
     });
   }
-  entries->addStretch();
-  m_btnTools = addEntry();
-  entries->addWidget(m_btnTools);
 
   auto *sharing = new QFrame(this);
   sharing->setObjectName(QStringLiteral("sharing"));
@@ -96,14 +96,6 @@ void Sidebar::setMode(Settings::CoreMode mode)
   m_entries.value(Page::Input)->setVisible(isServer || mode == Settings::CoreMode::Client);
 }
 
-void Sidebar::setToolsMenu(QMenu *menu)
-{
-  // a button with a menu of its own would line up its text differently from the others
-  connect(m_btnTools, &QPushButton::clicked, menu, [this, menu] {
-    menu->popup(m_btnTools->mapToGlobal(QPoint(0, -menu->sizeHint().height())));
-  });
-}
-
 void Sidebar::setSharing(bool on, const QString &status)
 {
   m_switch->setChecked(on);
@@ -135,7 +127,7 @@ void Sidebar::updateText()
   setText(m_entries.value(Page::Network), tr("Network and security"));
   setText(m_entries.value(Page::Application), tr("Application"));
   setText(m_entries.value(Page::Log), tr("Log"));
-  setText(m_btnTools, tr("Help and tools"));
+  setText(m_entries.value(Page::Tools), tr("Help and tools"));
   m_lblSharing->setText(tr("Sharing"));
   m_switch->setAccessibleName(tr("Sharing"));
 }
@@ -147,10 +139,8 @@ void Sidebar::updateIcons()
       {Page::Screens, QStringLiteral("screens")},   {Page::Clipboard, QStringLiteral("clipboard")},
       {Page::Hotkeys, QStringLiteral("keyboard")},  {Page::Input, QStringLiteral("mouse")},
       {Page::Network, QStringLiteral("lock")},      {Page::Application, QStringLiteral("sliders")},
-      {Page::Log, QStringLiteral("log")},
+      {Page::Log, QStringLiteral("log")},           {Page::Tools, QStringLiteral("help")},
   };
   for (const auto &[page, button] : m_entries.asKeyValueRange())
     button->setIcon(theme::icon(names.value(page), colors.ink, colors.accent));
-  if (m_btnTools)
-    m_btnTools->setIcon(theme::icon(QStringLiteral("help"), colors.ink));
 }
