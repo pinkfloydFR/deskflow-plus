@@ -98,3 +98,4 @@ cœur oblige à l'adapter (`ActivityLogTests`). `FileTail` ne garde pas le fichi
 - **1.2.0** : page Aide et outils, bulles d'explication, README en français.
 - **1.3.0** : journal lisible, réglages sans effet masqués ou grisés.
 - **1.3.1** : le curseur ne se fige plus en quittant un client. À valider entre les deux PC.
+- **1.4.0** : nouveau nom, Deskflow Plus Files (application, dépôt, fichier de réglages, zip).
